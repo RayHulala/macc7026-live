@@ -172,17 +172,52 @@ async function refresh() {
     last=''
   }
 }
+function offline(){
+  title.textContent=groupNames[activity] || 'ESG and Capital Markets'
+  work.replaceChildren()
+  const card=el('article');card.append(el('h2',activity?'Activity opens in class':'December 6 · Purpose and values'))
+  const list=el('ul')
+  const lines={blackrock:'BlackRock — vote for each fund, then revisit your decision.',games:'Dictator games — choose an allocation and whether to reveal the payoffs.',bids:'Share valuation — bid under two donation conditions.'}
+  for(const [key,line] of Object.entries(lines)){if(!activity || activity===key)list.append(el('li',line))}
+  card.append(list);work.append(card)
+}
+function preview(){
+  document.querySelector('#mode').textContent='Projector rehearsal'
+  title.textContent='Class results'
+  message('Illustrative responses. Choose a discussion to preview the display.')
+  const examples=[
+    {round:'blackrock-return',n:12,note:'4 of 12 matched students changed at least one vote.',charts:[
+     {title:'Opening vote · A / B',counts:{'Yes / Yes':5,'Yes / No':1,'No / Yes':4,'No / No':2}},
+     {title:'Return vote · A / B',counts:{'Yes / Yes':3,'Yes / No':1,'No / Yes':7,'No / No':1}}],
+      quotes:['For the index fund I would first ask whether energy savings cover the cost.','Fund B’s clients authorised a financial cost. I would ask how large the emissions reduction is.']},
+    {round:'game-two',n:12,charts:[{title:'Information choice',counts:{'Reveal payoffs':7,'Keep hidden':5}},{title:'My payoff',counts:{'$60':8,'$50':4}}]},
+    {round:'bid-two',n:12,charts:[{title:'Unconditional gift',counts:{'Below $0.60':1,'$0.60':6,'$0.61–0.99':4,'$1.00':1,'Above $1.00':0}},
+     {title:'Conditional gift',counts:{'Below $0.60':0,'$0.60':3,'$0.61–0.99':5,'$1.00':4,'Above $1.00':0}}]}]
+  const tabs=el('section'),body=el('section');work.replaceChildren(tabs,body)
+  function show(i){body.replaceChildren();draw(examples[i],body);Array.from(tabs.children).forEach((b,j)=>{b.className=i===j?'':'secondary';b.setAttribute('aria-pressed',String(i===j))})}
+  ;['BlackRock votes','Dictator game II','Share bids'].forEach((t,i)=>tabs.append(button(t,()=>show(i))))
+  show(0)
+}
 async function discover(){
   if(!publicSite)return
   try {
     const r=await fetch('./room.json?t='+Math.floor(Date.now()/10000),{cache:'no-store',signal:AbortSignal.timeout(8000)})
-    const next=(await r.json()).endpoint
+    const room=await r.json()
+    const next=room.expires>Date.now()/1000 ? room.endpoint : ''
+    if (next && /^http:\/\/(?:10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+):17026$/.test(next)) {
+      endpoint='';last='';message('Join the same classroom Wi-Fi as your instructor, then open the local room.')
+      const link=el('a','Open classroom on Wi-Fi','link');link.href=next+'/'+location.search
+      work.replaceChildren(link);return
+    }
     if(next && /^https:\/\/[a-z0-9.-]+$/.test(next)){if(endpoint!==next){endpoint=next;last=''}return}
     if(endpoint){endpoint='';work.replaceChildren();last=''}
-    message('The classroom host is offline. Leave this page open while your instructor starts the room.')
+    offline();message('The classroom host is offline. Leave this page open while your instructor starts the room.')
   }catch{if(!endpoint)message('Looking for the classroom host. This page will reconnect automatically.')}
 }
+if(mode==='preview'){preview()} else {
 await discover();await refresh()
 let ticks=0
 async function poll(){try{if(publicSite && (++ticks%6===0 || !endpoint))await discover();await refresh()}finally{setTimeout(poll,3500+Math.random()*1300)}}
 setTimeout(poll,3500)
+
+}
