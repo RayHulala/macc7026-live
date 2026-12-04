@@ -153,7 +153,20 @@ export function renderResults(d,parent,onGroup){
   if(!d.round){parent.append(e('p','Waiting for results to be released.'));return}
   if(!d.n){parent.append(e('p','No submissions in this round yet.','panel'));return}
   const out=e('div',null,'results')
-  if(d.round==='blackrock-letter'){
+  if(d.case){
+    const c=d.case
+    statement(out,c.value,c.finding,c.metrics.map(([v,label])=>metric(v,label)))
+    const grid=e('div',null,'evidence-grid')
+    if(c.plot){const p=card(c.plot.title,'Share of responses within each series.');chart(p,c.plot.labels,c.plot.series);grid.append(p)}
+    for(const section of c.tables){
+      const p=card(section.title,section.note),wrap=e('div',null,'case-table-wrap'),t=e('table',null,'case-table')
+      const head=t.createTHead().insertRow();for(const h of section.headers)head.append(e('th',h))
+      const body=t.createTBody()
+      for(const values of section.rows){const row=body.insertRow();values.forEach((v,i)=>{if(i===0){const th=e('th',v);th.scope='row';row.append(th)}else row.insertCell().textContent=v})}
+      wrap.append(t);p.append(wrap);grid.append(p)
+    }
+    out.append(grid);discussion(out,c.question,c.follow)
+  }else if(d.round==='blackrock-letter'){
     statement(out,String(d.n),'students drafted a promise to each fund’s clients.',[])
     discussion(out,'Which sentence makes a promise the fund can actually keep?','Compare the decision the fund controls, the cost clients have authorised, and the evidence a client could check.')
   }else if(d.round.startsWith('blackrock')) blackrock(d,out,onGroup)

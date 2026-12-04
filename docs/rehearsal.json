@@ -4,7 +4,7 @@
     "n": 84,
     "charts": [
       {
-        "title": "Opening vote \u00b7 A / B",
+        "title": "Opening vote · A / B",
         "counts": {
           "Yes / Yes": 22,
           "Yes / No": 5,
@@ -104,7 +104,7 @@
     "n": 84,
     "charts": [
       {
-        "title": "Opening vote \u00b7 A / B",
+        "title": "Opening vote · A / B",
         "counts": {
           "Yes / Yes": 22,
           "Yes / No": 5,
@@ -113,7 +113,7 @@
         }
       },
       {
-        "title": "Return vote \u00b7 A / B",
+        "title": "Return vote · A / B",
         "counts": {
           "Yes / Yes": 16,
           "Yes / No": 2,
@@ -152,7 +152,7 @@
       ]
     },
     "quotes": [
-      "I would support the upgrade for the index fund if the energy savings justify the cost. I would want the board\u2019s estimate first.",
+      "I would support the upgrade for the index fund if the energy savings justify the cost. I would want the board’s estimate first.",
       "For the climate fund, clients have already authorised some sacrifice. My vote depends on the emissions avoided per dollar spent."
     ],
     "quoteLabels": [
@@ -183,7 +183,7 @@
         "counts": {
           "Below $0.60": 6,
           "$0.60": 35,
-          "$0.61\u20130.99": 28,
+          "$0.61–0.99": 28,
           "$1.00": 12,
           "Above $1.00": 3
         }
@@ -210,7 +210,7 @@
         "counts": {
           "Below $0.60": 6,
           "$0.60": 35,
-          "$0.61\u20130.99": 28,
+          "$0.61–0.99": 28,
           "$1.00": 12,
           "Above $1.00": 3
         }
@@ -220,7 +220,7 @@
         "counts": {
           "Below $0.60": 8,
           "$0.60": 13,
-          "$0.61\u20130.99": 47,
+          "$0.61–0.99": 47,
           "$1.00": 5,
           "Above $1.00": 11
         }
@@ -241,8 +241,1015 @@
       "I kept the same price. I would rather give separately and choose the charity myself."
     ],
     "quoteLabels": [
-      "$0.60 \u2192 $0.75",
-      "$0.60 \u2192 $0.60"
+      "$0.60 → $0.75",
+      "$0.60 → $0.60"
+    ]
+  },
+  "ferrari-open": {
+    "round": "ferrari-open",
+    "n": 30,
+    "charts": [],
+    "case": {
+      "question": "What would the board have to believe to fund each proposal first?",
+      "follow": "Identify the cost, margin or demand assumption behind the three priorities.",
+      "metrics": [],
+      "plot": {
+        "title": "Distribution of decisions",
+        "labels": [
+          "Factory upgrades",
+          "Supplier materials",
+          "Vehicle electrification"
+        ],
+        "series": [
+          {
+            "label": "This round",
+            "values": [
+              15,
+              12,
+              3
+            ]
+          }
+        ]
+      },
+      "tables": [
+        {
+          "title": "What each proposal changes",
+          "headers": [
+            "Priority",
+            "Decision variable"
+          ],
+          "rows": [
+            [
+              "Factory upgrades",
+              "Operating costs and direct emissions"
+            ],
+            [
+              "Supplier materials",
+              "Input costs and value-chain emissions"
+            ],
+            [
+              "Vehicle electrification",
+              "Product margins and customer demand"
+            ]
+          ],
+          "note": ""
+        }
+      ],
+      "value": "15 / 30",
+      "finding": "chose “Factory upgrades”."
+    },
+    "quotes": [],
+    "quoteLabels": []
+  },
+  "ferrari-board": {
+    "round": "ferrari-board",
+    "n": 30,
+    "charts": [],
+    "case": {
+      "question": "Would a lower footprint per car settle where Ferrari should spend its next euro?",
+      "follow": "Compare two recommendations. Which cash flows and which emissions fall outside the measure each student cited?",
+      "metrics": [
+        [
+          3,
+          "Switched"
+        ],
+        [
+          30,
+          "Matched across rounds"
+        ]
+      ],
+      "plot": {
+        "title": "Opening and final recommendations",
+        "labels": [
+          "Factory upgrades",
+          "Supplier materials",
+          "Vehicle electrification"
+        ],
+        "series": [
+          {
+            "label": "Opening",
+            "values": [
+              15,
+              12,
+              3
+            ]
+          },
+          {
+            "label": "Final",
+            "values": [
+              12,
+              15,
+              3
+            ]
+          }
+        ]
+      },
+      "tables": [
+        {
+          "title": "Where opinions moved",
+          "headers": [
+            "Opening / final",
+            "Factory upgrades",
+            "Supplier materials",
+            "Vehicle electrification"
+          ],
+          "rows": [
+            [
+              "Factory upgrades",
+              12,
+              3,
+              0
+            ],
+            [
+              "Supplier materials",
+              0,
+              12,
+              0
+            ],
+            [
+              "Vehicle electrification",
+              0,
+              0,
+              3
+            ]
+          ],
+          "note": "Only students who responded in both rounds."
+        }
+      ],
+      "value": "15 / 30",
+      "finding": "chose “Supplier materials”."
+    },
+    "quotes": [
+      "A more efficient factory can still make more cars. I would ask what suppliers could abate per euro.",
+      "A factory investment changes our own emissions directly. I would compare energy savings with the capital cost."
+    ],
+    "quoteLabels": [
+      "Supplier materials",
+      "Factory upgrades"
+    ]
+  },
+  "rebate-policy": {
+    "round": "rebate-policy",
+    "n": 30,
+    "charts": [],
+    "case": {
+      "question": "Would ranking households by dollars lead you to the same rule as ranking them by burden relative to income?",
+      "follow": "Compare answers for the same household first. Then ask whose ability to pay or exposure the preferred rule protects.",
+      "metrics": [
+        [
+          0.2,
+          "Median income burden · A (%)"
+        ],
+        [
+          0.09,
+          "Median income burden · B (%)"
+        ]
+      ],
+      "plot": {
+        "title": "Distribution of decisions",
+        "labels": [
+          "Rule A",
+          "Rule B"
+        ],
+        "series": [
+          {
+            "label": "This round",
+            "values": [
+              12,
+              18
+            ]
+          }
+        ]
+      },
+      "tables": [
+        {
+          "title": "Who bears a net cost?",
+          "headers": [
+            "Submitted household outcome",
+            "Rule A",
+            "Rule B"
+          ],
+          "rows": [
+            [
+              "Pays after rebate",
+              23,
+              22
+            ],
+            [
+              "Breaks even",
+              0,
+              0
+            ],
+            [
+              "Receives a net benefit",
+              7,
+              8
+            ]
+          ],
+          "note": "Counts are student calculations. More than one student can represent the same household."
+        }
+      ],
+      "value": "18 / 30",
+      "finding": "chose “Rule B”."
+    },
+    "quotes": [
+      "I would give more weight to a dollar of net cost for a household with little disposable income.",
+      "I favour a rule households can check before deciding how much energy to use."
+    ],
+    "quoteLabels": [
+      "Rule B",
+      "Rule A"
+    ]
+  },
+  "mlf-demand": {
+    "round": "mlf-demand",
+    "n": 25,
+    "charts": [],
+    "case": {
+      "question": "Which two stakeholder demands can the manager satisfy with the same action?",
+      "follow": "Choose two demands that appear to compete. Ask what each side would accept in exchange.",
+      "metrics": [
+        [
+          25,
+          "Individual demands"
+        ]
+      ],
+      "plot": {
+        "title": "Distribution of decisions",
+        "labels": [
+          "Consumer",
+          "Employee",
+          "Shareholder",
+          "Supplier",
+          "Animal rights activist"
+        ],
+        "series": [
+          {
+            "label": "This round",
+            "values": [
+              5,
+              5,
+              5,
+              5,
+              5
+            ]
+          }
+        ]
+      },
+      "tables": [
+        {
+          "title": "Prepare the negotiation",
+          "headers": [
+            "Ask the spokesperson",
+            "Discuss"
+          ],
+          "rows": [
+            [
+              "Action",
+              "What should the manager commit to?"
+            ],
+            [
+              "Concession",
+              "What could your role give up?"
+            ]
+          ],
+          "note": ""
+        }
+      ],
+      "value": "5",
+      "finding": "stakeholder roles contributed demands."
+    },
+    "quotes": [
+      "Guarantee retraining for employees affected by the change.",
+      "Tie the investment to a measurable return."
+    ],
+    "quoteLabels": [
+      "Employee",
+      "Shareholder"
+    ]
+  },
+  "mlf-rank": {
+    "round": "mlf-rank",
+    "n": 5,
+    "charts": [],
+    "case": {
+      "question": "Which demand reached first place, and what did the group give up?",
+      "follow": "Compare two managers who ranked the same stakeholder differently before collecting the retention ballots.",
+      "metrics": [],
+      "plot": {
+        "title": "First priority across mixed groups",
+        "labels": [
+          "Consumer",
+          "Employee",
+          "Shareholder",
+          "Supplier",
+          "Animal rights activist"
+        ],
+        "series": [
+          {
+            "label": "Manager rankings",
+            "values": [
+              1,
+              1,
+              1,
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      "tables": [
+        {
+          "title": "Where each demand finished",
+          "headers": [
+            "Role",
+            "First",
+            "Last",
+            "Mean rank"
+          ],
+          "rows": [
+            [
+              "Consumer",
+              1,
+              2,
+              3.4
+            ],
+            [
+              "Employee",
+              1,
+              1,
+              3.2
+            ],
+            [
+              "Shareholder",
+              1,
+              2,
+              3.4
+            ],
+            [
+              "Supplier",
+              0,
+              0,
+              3.0
+            ],
+            [
+              "Animal rights activist",
+              2,
+              0,
+              2.0
+            ]
+          ],
+          "note": ""
+        }
+      ],
+      "value": "2 / 5",
+      "finding": "chose “Animal rights activist”."
+    },
+    "quotes": [
+      "I put the role facing the least reversible cost first."
+    ],
+    "quoteLabels": [
+      ""
+    ]
+  },
+  "mlf-vote": {
+    "round": "mlf-vote",
+    "n": 24,
+    "charts": [],
+    "case": {
+      "question": "Does putting a stakeholder first buy their support?",
+      "follow": "Compare each group’s ranking with its five role ballots. Missing ballots remain visible in the denominator.",
+      "metrics": [
+        [
+          "9 / 19",
+          "Other roles voting to retain"
+        ],
+        [
+          "4 / 5",
+          "Groups with all 5 ballots"
+        ]
+      ],
+      "plot": {
+        "title": "Distribution of decisions",
+        "labels": [
+          "Retain",
+          "Replace"
+        ],
+        "series": [
+          {
+            "label": "This round",
+            "values": [
+              14,
+              10
+            ]
+          }
+        ]
+      },
+      "tables": [
+        {
+          "title": "Negotiated outcome by group",
+          "headers": [
+            "Group",
+            "Top priority",
+            "Retain",
+            "Replace",
+            "Missing"
+          ],
+          "rows": [
+            [
+              "A",
+              "Animal rights activist",
+              3,
+              2,
+              0
+            ],
+            [
+              "B",
+              "Animal rights activist",
+              3,
+              2,
+              0
+            ],
+            [
+              "C",
+              "Shareholder",
+              3,
+              2,
+              0
+            ],
+            [
+              "D",
+              "Consumer",
+              3,
+              2,
+              0
+            ],
+            [
+              "E",
+              "Employee",
+              2,
+              2,
+              1
+            ]
+          ],
+          "note": "Each represented role has one ballot. Read partial groups separately."
+        }
+      ],
+      "value": "5 / 5",
+      "finding": "first-ranked stakeholders voted to retain their manager."
+    },
+    "quotes": [
+      "The concession was verbal. Our group wanted a deadline.",
+      "The manager gave us an enforceable commitment."
+    ],
+    "quoteLabels": [
+      "",
+      ""
+    ]
+  },
+  "jetblue-board": {
+    "round": "jetblue-board",
+    "n": 30,
+    "charts": [],
+    "case": {
+      "question": "Why might two directors disclose the same metric in different places?",
+      "follow": "Use the metric comparison to find a common measure. Ask who bears the cost of making the figure credible.",
+      "metrics": [],
+      "plot": {
+        "title": "Distribution of decisions",
+        "labels": [
+          "Form 10-K",
+          "Separate sustainability report",
+          "Defer disclosure"
+        ],
+        "series": [
+          {
+            "label": "This round",
+            "values": [
+              10,
+              15,
+              5
+            ]
+          }
+        ]
+      },
+      "tables": [
+        {
+          "title": "Do similar measures go to different places?",
+          "headers": [
+            "Metric family",
+            "10-K",
+            "Separate",
+            "Defer"
+          ],
+          "rows": [
+            [
+              "Fuel or energy use",
+              6,
+              5,
+              4
+            ],
+            [
+              "Labour and safety",
+              2,
+              5,
+              0
+            ],
+            [
+              "Renewable or alternative fuel",
+              2,
+              5,
+              1
+            ]
+          ],
+          "note": "Grouped by keywords in the metric students named. The instructor can see the exact wording."
+        }
+      ],
+      "value": "15 / 30",
+      "finding": "chose “Separate sustainability report”."
+    },
+    "quotes": [
+      "A separate report can explain the boundary of the estimate.",
+      "I would wait until the reporting team can reconcile the figure."
+    ],
+    "quoteLabels": [
+      "Separate sustainability report",
+      "Defer disclosure"
+    ]
+  },
+  "jetblue-rule": {
+    "round": "jetblue-rule",
+    "n": 30,
+    "charts": [],
+    "case": {
+      "question": "Why might an airline favour a rule for everyone after choosing to defer on its own?",
+      "follow": "Contrast the original channel with the vote on the common rule. Separate first-mover costs from the cost of producing reliable information.",
+      "metrics": [],
+      "plot": {
+        "title": "Distribution of decisions",
+        "labels": [
+          "Support",
+          "Oppose"
+        ],
+        "series": [
+          {
+            "label": "This round",
+            "values": [
+              24,
+              6
+            ]
+          }
+        ]
+      },
+      "tables": [
+        {
+          "title": "Voluntary choice and regulatory position",
+          "headers": [
+            "Original channel",
+            "Support",
+            "Oppose"
+          ],
+          "rows": [
+            [
+              "Form 10-K",
+              8,
+              2
+            ],
+            [
+              "Separate sustainability report",
+              12,
+              3
+            ],
+            [
+              "Defer disclosure",
+              4,
+              1
+            ]
+          ],
+          "note": "30 students answered both questions."
+        }
+      ],
+      "value": "24 / 30",
+      "finding": "chose “Support”."
+    },
+    "quotes": [
+      "With common definitions, investors could compare airlines on the same basis.",
+      "The common requirement still leaves a costly verification problem."
+    ],
+    "quoteLabels": [
+      "Support",
+      "Oppose"
+    ]
+  },
+  "hkex-comment": {
+    "round": "hkex-comment",
+    "n": 30,
+    "charts": [],
+    "case": {
+      "question": "Where do issuers and investors disagree about the same disclosure?",
+      "follow": "Choose one comment from each perspective and put them on the projector before drafting the clause.",
+      "metrics": [],
+      "plot": {
+        "title": "Distribution of decisions",
+        "labels": [
+          "Adopt as proposed",
+          "Amend the provision",
+          "Omit the metric"
+        ],
+        "series": [
+          {
+            "label": "This round",
+            "values": [
+              11,
+              14,
+              5
+            ]
+          }
+        ]
+      },
+      "tables": [
+        {
+          "title": "Who wants which rule?",
+          "headers": [
+            "Perspective",
+            "Adopt as proposed",
+            "Amend the provision",
+            "Omit the metric"
+          ],
+          "rows": [
+            [
+              "Issuer",
+              0,
+              10,
+              5
+            ],
+            [
+              "Investor",
+              11,
+              4,
+              0
+            ]
+          ],
+          "note": ""
+        }
+      ],
+      "value": "14 / 30",
+      "finding": "chose “Amend the provision”."
+    },
+    "quotes": [
+      "Allow time to document how we classify exposed assets.",
+      "I need the denominator as well as the exposed amount to compare issuers."
+    ],
+    "quoteLabels": [
+      "",
+      ""
+    ]
+  },
+  "hkex-clause": {
+    "round": "hkex-clause",
+    "n": 30,
+    "charts": [],
+    "case": {
+      "question": "Which words in the proposed clause resolve a specific objection?",
+      "follow": "Compare the class wording with the historical provision after release. Which disagreement is about cost and which is about usefulness?",
+      "metrics": [],
+      "plot": {
+        "title": "Comments and proposed provisions",
+        "labels": [
+          "Adopt as proposed",
+          "Amend the provision",
+          "Omit the metric"
+        ],
+        "series": [
+          {
+            "label": "Initial comments",
+            "values": [
+              11,
+              14,
+              5
+            ]
+          },
+          {
+            "label": "Draft provisions",
+            "values": [
+              4,
+              24,
+              2
+            ]
+          }
+        ]
+      },
+      "tables": [
+        {
+          "title": "Test the wording",
+          "headers": [
+            "Question",
+            "What to look for"
+          ],
+          "rows": [
+            [
+              "Measurement",
+              "Could two issuers apply the definition consistently?"
+            ],
+            [
+              "Relief",
+              "Who can use the relief and when does it end?"
+            ]
+          ],
+          "note": ""
+        }
+      ],
+      "value": "24 / 30",
+      "finding": "chose “Amend the provision”."
+    },
+    "quotes": [
+      "Disclose the exposed amount and its share of total assets, and state the classification method.",
+      "Omit the numerical requirement until a comparable classification is available."
+    ],
+    "quoteLabels": [
+      "",
+      "Omit the metric"
+    ]
+  },
+  "apple-rating": {
+    "round": "apple-rating",
+    "n": 30,
+    "charts": [],
+    "case": {
+      "question": "Would the class still disagree if everyone used the same weights?",
+      "follow": "Compare the submitted scores with scores recalculated at 50/50. Then ask how the two analysts interpreted the underlying evidence.",
+      "metrics": [
+        [
+          3.5,
+          "Median at equal weights"
+        ],
+        [
+          30,
+          "Analysts"
+        ]
+      ],
+      "plot": {
+        "title": "Recalculate the same assessments at 50/50",
+        "labels": [
+          "1 to <2",
+          "2 to <3",
+          "3 to <4",
+          "4 to 5"
+        ],
+        "series": [
+          {
+            "label": "Own weights",
+            "values": [
+              1,
+              8,
+              13,
+              8
+            ]
+          },
+          {
+            "label": "Equal weights",
+            "values": [
+              0,
+              6,
+              16,
+              8
+            ]
+          }
+        ]
+      },
+      "tables": [
+        {
+          "title": "Where did analysts differ?",
+          "headers": [
+            "Component",
+            "Median score / 5",
+            "Median weight"
+          ],
+          "rows": [
+            [
+              "Own facilities",
+              4.0,
+              "40.0%"
+            ],
+            [
+              "Manufacturing",
+              2.5,
+              "60.0%"
+            ]
+          ],
+          "note": ""
+        }
+      ],
+      "value": "3.4",
+      "finding": "was the median weighted climate score, out of five."
+    },
+    "quotes": [
+      "I weighted manufacturing more heavily because the scope of the supplier footprint matters.",
+      "I gave facility evidence substantial weight because the reported boundary is clearer."
+    ],
+    "quoteLabels": [
+      "",
+      ""
+    ]
+  },
+  "calyx-open": {
+    "round": "calyx-open",
+    "n": 30,
+    "charts": [],
+    "case": {
+      "question": "Who gains access to a rating when the developer pays?",
+      "follow": "Identify the possible business benefit and the incentive a buyer would worry about.",
+      "metrics": [],
+      "plot": {
+        "title": "Distribution of decisions",
+        "labels": [
+          "Accept",
+          "Decline"
+        ],
+        "series": [
+          {
+            "label": "This round",
+            "values": [
+              22,
+              8
+            ]
+          }
+        ]
+      },
+      "tables": [
+        {
+          "title": "Two decisions for the buyer",
+          "headers": [
+            "Consider",
+            "Question"
+          ],
+          "rows": [
+            [
+              "Coverage",
+              "Would developer fees bring more projects into view?"
+            ],
+            [
+              "Credibility",
+              "Could an unfavourable rating disappear?"
+            ]
+          ],
+          "note": ""
+        }
+      ],
+      "value": "22 / 30",
+      "finding": "chose “Accept”."
+    },
+    "quotes": [],
+    "quoteLabels": []
+  },
+  "calyx-final": {
+    "round": "calyx-final",
+    "n": 30,
+    "charts": [],
+    "case": {
+      "question": "What would a buyer actually see if a paying developer disliked its rating?",
+      "follow": "Compare a student who changed position with one who held it. Which safeguard can an outsider verify?",
+      "metrics": [
+        [
+          7,
+          "Switched"
+        ],
+        [
+          30,
+          "Matched across rounds"
+        ]
+      ],
+      "plot": {
+        "title": "Opening and final recommendations",
+        "labels": [
+          "Accept",
+          "Decline"
+        ],
+        "series": [
+          {
+            "label": "Opening",
+            "values": [
+              22,
+              8
+            ]
+          },
+          {
+            "label": "Final",
+            "values": [
+              15,
+              15
+            ]
+          }
+        ]
+      },
+      "tables": [
+        {
+          "title": "Where opinions moved",
+          "headers": [
+            "Opening / final",
+            "Accept",
+            "Decline"
+          ],
+          "rows": [
+            [
+              "Accept",
+              15,
+              7
+            ],
+            [
+              "Decline",
+              0,
+              8
+            ]
+          ],
+          "note": "Only students who responded in both rounds."
+        }
+      ],
+      "value": "30",
+      "finding": "responses, with a tie for the most common position."
+    },
+    "quotes": [
+      "A fee register would reveal missing reports, but would still leave discretion over what gets measured.",
+      "Register the request before collecting the fee, then publish the result even when the developer withdraws."
+    ],
+    "quoteLabels": [
+      "Decline",
+      "Accept"
+    ]
+  },
+  "apple-bond": {
+    "round": "apple-bond",
+    "n": 32,
+    "charts": [],
+    "case": {
+      "question": "How much yield would investors give up for the same issuer, and what else might explain the spread?",
+      "follow": "Compare the greenium across climate scores. A common issuer helps control credit risk. Maturity, liquidity and mandate can still differ.",
+      "metrics": [
+        [
+          3.17,
+          "Median green bid (%)"
+        ],
+        [
+          28,
+          "Linked January 12 scores"
+        ]
+      ],
+      "plot": {
+        "title": "How investors priced the green issue",
+        "labels": [
+          "Accept less yield",
+          "Same yield",
+          "Require more yield"
+        ],
+        "series": [
+          {
+            "label": "Individual bids",
+            "values": [
+              23,
+              3,
+              6
+            ]
+          }
+        ]
+      },
+      "tables": [
+        {
+          "title": "Does a higher issuer score go with a bigger concession?",
+          "headers": [
+            "January 12 score",
+            "Bidders",
+            "Median spread (bp)"
+          ],
+          "rows": [
+            [
+              "1 to <3",
+              9,
+              2.0
+            ],
+            [
+              "3 to <4",
+              14,
+              3.0
+            ],
+            [
+              "4 to 5",
+              7,
+              2.0
+            ]
+          ],
+          "note": "2 manually supplied scores included. Bidders without a score enter the overall results only."
+        }
+      ],
+      "value": "3.0 bp",
+      "finding": "median yield concession relative to each bidder’s conventional benchmark."
+    },
+    "quotes": [
+      "I value the eligible projects, provided the allocation of proceeds can be verified.",
+      "The issuer score alone does not change the payment promised by this bond."
+    ],
+    "quoteLabels": [
+      "",
+      ""
     ]
   }
 }

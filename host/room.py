@@ -1,5 +1,6 @@
 """MACC7026 classroom host. All identifiable records live in a local SQLite file."""
 from outcomes import summarize, staff_context, quote_labels
+import casework
 import argparse
 import contextlib
 import hmac
@@ -35,6 +36,7 @@ def init(directory):
         CREATE TABLE IF NOT EXISTS control(id INTEGER PRIMARY KEY CHECK(id=1), active TEXT, opened INTEGER, release TEXT);
         INSERT OR IGNORE INTO control VALUES (1,'',0,'{}');
         CREATE TABLE IF NOT EXISTS response(round TEXT, student TEXT, name TEXT, data TEXT, PRIMARY KEY(round,student));
+        CREATE TABLE IF NOT EXISTS role_ballot(round TEXT,team TEXT,role TEXT,PRIMARY KEY(round,team,role));
         CREATE TABLE IF NOT EXISTS branch(student TEXT PRIMARY KEY, info TEXT, version INTEGER);
         """)
     keyfile = directory / "staff.secret"
@@ -49,6 +51,10 @@ def records(c, rid):
 def aggregate(c, rid):
     rows = records(c, rid)
     result = {"round":rid, "n":len(rows), "charts":[]}
+    if ROUNDS[rid].get("session"):
+        prior=casework.EARLIER.get(rid)
+        result["case"]=casework.summarize(ROUNDS[rid],rows,records(c,prior) if prior else [])
+        return result
     def chart(label, counts): result["charts"].append({"title":label, "counts":counts})
     if rid in ("blackrock-open","blackrock-return"):
         for title, r in [("Opening vote","blackrock-open"),("Return vote","blackrock-return")]:
@@ -99,6 +105,8 @@ def action(c, path, body, staff, student):
             if rid in ("blackrock-return","bid-two"):
                 prior = "blackrock-open" if rid=="blackrock-return" else "bid-one"
                 staff_context(rid,rows,records(c,prior))
+            if rid in casework.EARLIER:
+                casework.contextualize(rid,rows,records(c,casework.EARLIER[rid]))
             # Student bearer credentials never leave the API.
             for x in rows: x.pop("student")
             return {"round":rid,"open":bool(opened),"rows":rows,"summary":aggregate(c,rid) if rid else {},"display":json.loads(published)}
@@ -118,6 +126,25 @@ def action(c, path, body, staff, student):
             if rid.startswith("game-"): display["quotes"]=[]
             earlier = records(c,"bid-one") if rid=="bid-two" else []
             display["quoteLabels"] = quote_labels(rid,records(c,rid),earlier,display["quotes"])
+            if ROUNDS[rid].get("session"):
+                r=ROUNDS[rid]
+                texts=[f[0] for f in r["fields"] if f[2]=="text"]
+                rows=records(c,rid)
+                labels=[]
+                def label_for(row):
+                    label=str(row[r["primary"]])
+                    if rid=="hkex-comment": return row["role"]+" · "+label
+                    if rid=="mlf-vote": return row["role"]+" · "+label
+                    if rid=="mlf-rank": return "First priority · "+label
+                    return label
+                for q in display["quotes"]:
+                    contexts={label_for(row) for row in rows if any(row[k]==q for k in texts)}
+                    require(contexts,"Select an excerpt from this round.")
+                    label=next(iter(contexts)) if len(contexts)==1 else ""
+                    if label and rid=="apple-rating":label+=" / 5"
+                    if label and rid=="apple-bond":label+=" bp"
+                    labels.append(label)
+                display["quoteLabels"]=labels
             c.execute("UPDATE control SET release=? WHERE id=1",(json.dumps(display),))
         else: raise Invalid("Unknown command.")
         return {"ok":True}
@@ -125,7 +152,16 @@ def action(c, path, body, staff, student):
     if path=="mine":
         old=c.execute("SELECT data FROM response WHERE round=? AND student=?",(rid,student)).fetchone()
         branch=c.execute("SELECT info,version FROM branch WHERE student=?",(student,)).fetchone() if rid=="game-two" else None
-        return {"round":rid,"open":bool(opened),"received":bool(old),"branch":branch_view(*branch) if branch else None}
+        state={"round":rid,"open":bool(opened),"received":bool(old),"branch":branch_view(*branch) if branch else None}
+        if rid=="apple-rating" and old:
+            rating=json.loads(old[0])
+            state["ownRating"]={k:rating[k] for k in ("score","facility","supply","weight")}
+        if rid=="apple-bond":
+            previous=c.execute("SELECT data FROM response WHERE round='apple-rating' AND student=?",(student,)).fetchone()
+            if previous:
+                rating=json.loads(previous[0])
+                state["priorRating"]={k:rating[k] for k in ("score","facility","supply","weight")}
+        return state
     require(path in ("branch","submit") and rid and body.get("round")==rid,"The activity has changed. Refresh the page.")
     old=c.execute("SELECT 1 FROM response WHERE round=? AND student=?",(rid,student)).fetchone()
     if old and path=="submit": return {"received":True}
@@ -150,8 +186,13 @@ def action(c, path, body, staff, student):
         elif kind=="number":
             require(isinstance(value,str) and re.fullmatch(r"\d{1,9}(?:\.\d{1,2})?",value),"Enter a nonnegative dollar amount with up to two decimal places.")
             value=float(value)
-        else: value=clean(value,800)
+        elif kind=="text": value=clean(value,800)
+        else:
+            try: value=casework.field_value([field,label,kind,*options],value)
+            except ValueError as e: raise Invalid(str(e)) from e
         data[field]=value
+    try: casework.finalize(c,rid,student,data)
+    except ValueError as e: raise Invalid(str(e)) from e
     c.execute("INSERT INTO response VALUES(?,?,?,?)",(rid,student,name,json.dumps(data)))
     return {"received":True}
 

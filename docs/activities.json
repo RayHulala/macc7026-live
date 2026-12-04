@@ -1,9 +1,690 @@
 [
- {"id":"blackrock-open","group":"blackrock","title":"BlackRock · opening vote","prompt":"A manufacturer could replace a furnace to cut emissions. The financial payoff is uncertain. Both funds own the same shares. Should each vote for the upgrade?","fields":[["a","Fund A · conventional index. Clients seek financial return.","choice","Yes","No"],["b","Fund B · climate mandate. Clients authorised emissions cuts at some financial cost.","choice","Yes","No"],["reason","What drives your decision?","text"]]},
- {"id":"game-one","group":"games","title":"Dictator game I","prompt":"Choose how to divide a cash reward between yourself and another player.","fields":[["allocation","Allocation","choice","$60 for me, $10 for the other player","$50 each"]]},
- {"id":"game-two","group":"games","title":"Dictator game II","prompt":"Your own choices pay $60 or $50. The other player’s payoffs depend on the version assigned to you. Decide whether to see those payoffs before you choose.","fields":[["info","Information choice","choice","Reveal payoffs","Keep hidden"],["own","My payoff","choice","$60","$50"]]},
- {"id":"blackrock-return","group":"blackrock","title":"BlackRock · return vote","prompt":"Return to the original furnace proposal. The financial payoff is uncertain. Should each fund vote for it?","fields":[["a","Fund A · conventional index. Clients seek financial return.","choice","Yes","No"],["b","Fund B · climate mandate. Clients authorised emissions cuts at some financial cost.","choice","Yes","No"],["reason","Which argument changed or reinforced your vote?","text"]]},
- {"id":"blackrock-letter","group":"blackrock","title":"BlackRock · client letter","prompt":"In one sentence per fund, tell clients how you will vote on climate proposals.","fields":[["promiseA","Our promise to Fund A clients","text"],["promiseB","Our promise to Fund B clients","text"]]},
- {"id":"bid-one","group":"bids","title":"Share valuation · first bid","prompt":"The company pays you $0.60 and gives $0.40 to charity. The gift will happen whoever buys the share. After the dividend the company is liquidated. What is the most you would pay for one share?","fields":[["bid","Maximum price per share ($)","number"],["reason","Explain your price in one sentence.","text"]]},
- {"id":"bid-two","group":"bids","title":"Share valuation · second bid","prompt":"You still receive $0.60. This time the $0.40 gift happens only if you buy the share. What is the most you would pay now?","fields":[["bid","Maximum price per share ($)","number"],["reason","What explains your price this time?","text"]]}
+  {
+    "id": "blackrock-open",
+    "group": "blackrock",
+    "title": "BlackRock · opening vote",
+    "prompt": "A manufacturer could replace a furnace to cut emissions. The financial payoff is uncertain. Both funds own the same shares. Should each vote for the upgrade?",
+    "fields": [
+      [
+        "a",
+        "Fund A · conventional index. Clients seek financial return.",
+        "choice",
+        "Yes",
+        "No"
+      ],
+      [
+        "b",
+        "Fund B · climate mandate. Clients authorised emissions cuts at some financial cost.",
+        "choice",
+        "Yes",
+        "No"
+      ],
+      [
+        "reason",
+        "What drives your decision?",
+        "text"
+      ]
+    ]
+  },
+  {
+    "id": "game-one",
+    "group": "games",
+    "title": "Dictator game I",
+    "prompt": "Choose how to divide a cash reward between yourself and another player.",
+    "fields": [
+      [
+        "allocation",
+        "Allocation",
+        "choice",
+        "$60 for me, $10 for the other player",
+        "$50 each"
+      ]
+    ]
+  },
+  {
+    "id": "game-two",
+    "group": "games",
+    "title": "Dictator game II",
+    "prompt": "Your own choices pay $60 or $50. The other player’s payoffs depend on the version assigned to you. Decide whether to see those payoffs before you choose.",
+    "fields": [
+      [
+        "info",
+        "Information choice",
+        "choice",
+        "Reveal payoffs",
+        "Keep hidden"
+      ],
+      [
+        "own",
+        "My payoff",
+        "choice",
+        "$60",
+        "$50"
+      ]
+    ]
+  },
+  {
+    "id": "blackrock-return",
+    "group": "blackrock",
+    "title": "BlackRock · return vote",
+    "prompt": "Return to the original furnace proposal. The financial payoff is uncertain. Should each fund vote for it?",
+    "fields": [
+      [
+        "a",
+        "Fund A · conventional index. Clients seek financial return.",
+        "choice",
+        "Yes",
+        "No"
+      ],
+      [
+        "b",
+        "Fund B · climate mandate. Clients authorised emissions cuts at some financial cost.",
+        "choice",
+        "Yes",
+        "No"
+      ],
+      [
+        "reason",
+        "Which argument changed or reinforced your vote?",
+        "text"
+      ]
+    ]
+  },
+  {
+    "id": "blackrock-letter",
+    "group": "blackrock",
+    "title": "BlackRock · client letter",
+    "prompt": "In one sentence per fund, tell clients how you will vote on climate proposals.",
+    "fields": [
+      [
+        "promiseA",
+        "Our promise to Fund A clients",
+        "text"
+      ],
+      [
+        "promiseB",
+        "Our promise to Fund B clients",
+        "text"
+      ]
+    ]
+  },
+  {
+    "id": "bid-one",
+    "group": "bids",
+    "title": "Share valuation · first bid",
+    "prompt": "The company pays you $0.60 and gives $0.40 to charity. The gift will happen whoever buys the share. After the dividend the company is liquidated. What is the most you would pay for one share?",
+    "fields": [
+      [
+        "bid",
+        "Maximum price per share ($)",
+        "number"
+      ],
+      [
+        "reason",
+        "Explain your price in one sentence.",
+        "text"
+      ]
+    ]
+  },
+  {
+    "id": "bid-two",
+    "group": "bids",
+    "title": "Share valuation · second bid",
+    "prompt": "You still receive $0.60. This time the $0.40 gift happens only if you buy the share. What is the most you would pay now?",
+    "fields": [
+      [
+        "bid",
+        "Maximum price per share ($)",
+        "number"
+      ],
+      [
+        "reason",
+        "What explains your price this time?",
+        "text"
+      ]
+    ]
+  },
+  {
+    "id": "ferrari-open",
+    "session": "dec13",
+    "group": "ferrari",
+    "title": "Ferrari · Opening vote",
+    "stage": "Opening vote",
+    "prompt": "Choose a first investment before hearing the other proposals.",
+    "fields": [
+      [
+        "decision",
+        "Which investment should come first?",
+        "choice",
+        "Factory upgrades",
+        "Supplier materials",
+        "Vehicle electrification"
+      ]
+    ],
+    "primary": "decision",
+    "question": "What would the board have to believe to fund each proposal first?",
+    "follow": "Identify the cost, margin or demand assumption behind the three priorities."
+  },
+  {
+    "id": "ferrari-board",
+    "session": "dec13",
+    "group": "ferrari",
+    "title": "Ferrari · Board recommendation",
+    "stage": "Board recommendation",
+    "prompt": "After discussing the exhibits, record your own recommendation.",
+    "fields": [
+      [
+        "decision",
+        "Which investment should come first?",
+        "choice",
+        "Factory upgrades",
+        "Supplier materials",
+        "Vehicle electrification"
+      ],
+      [
+        "evidence",
+        "Your strongest exhibit figure, unit and reference",
+        "text"
+      ],
+      [
+        "reason",
+        "What does the comparison of total and per-car direct emissions tell the board?",
+        "text"
+      ],
+      [
+        "reversal",
+        "Which missing estimate could reverse your choice, and why?",
+        "text"
+      ]
+    ],
+    "primary": "decision",
+    "question": "Would a lower footprint per car settle where Ferrari should spend its next euro?",
+    "follow": "Compare two recommendations. Which cash flows and which emissions fall outside the measure each student cited?"
+  },
+  {
+    "id": "rebate-policy",
+    "session": "dec13",
+    "group": "rebates",
+    "title": "Carbon rebates · Choose a rule",
+    "stage": "Choose a rule",
+    "prompt": "Use the household and two rebate rules supplied in class. Enter net cost after each rebate. A negative number means a net benefit.",
+    "fields": [
+      [
+        "household",
+        "Household label from the exercise",
+        "short"
+      ],
+      [
+        "costA",
+        "Rule A · net cost ($)",
+        "decimal",
+        -1000000000.0,
+        1000000000.0,
+        0.01
+      ],
+      [
+        "shareA",
+        "Rule A · net cost as % of household income",
+        "decimal",
+        -10000,
+        10000,
+        0.01
+      ],
+      [
+        "costB",
+        "Rule B · net cost ($)",
+        "decimal",
+        -1000000000.0,
+        1000000000.0,
+        0.01
+      ],
+      [
+        "shareB",
+        "Rule B · net cost as % of household income",
+        "decimal",
+        -10000,
+        10000,
+        0.01
+      ],
+      [
+        "decision",
+        "Which rule would you adopt?",
+        "choice",
+        "Rule A",
+        "Rule B"
+      ],
+      [
+        "reason",
+        "Whose burden matters most for your choice?",
+        "text"
+      ]
+    ],
+    "primary": "decision",
+    "question": "Would ranking households by dollars lead you to the same rule as ranking them by burden relative to income?",
+    "follow": "Compare answers for the same household first. Then ask whose ability to pay or exposure the preferred rule protects."
+  },
+  {
+    "id": "mlf-demand",
+    "session": "dec15",
+    "group": "maple-leaf",
+    "title": "Maple Leaf Foods · Stakeholder demands",
+    "stage": "Stakeholder demands",
+    "prompt": "After the same-role caucus, each stakeholder may record a demand to take to the mixed group.",
+    "fields": [
+      [
+        "role",
+        "Stakeholder role",
+        "choice",
+        "Consumer",
+        "Employee",
+        "Shareholder",
+        "Supplier",
+        "Animal rights activist"
+      ],
+      [
+        "demand",
+        "What action do you want the manager to take?",
+        "text"
+      ],
+      [
+        "reason",
+        "Which case fact supports the demand, and what could you concede?",
+        "text"
+      ]
+    ],
+    "primary": "role",
+    "question": "Which two stakeholder demands can the manager satisfy with the same action?",
+    "follow": "Choose two demands that appear to compete. Ask what each side would accept in exchange."
+  },
+  {
+    "id": "mlf-rank",
+    "session": "dec15",
+    "group": "maple-leaf",
+    "title": "Maple Leaf Foods · Manager ranking",
+    "stage": "Manager ranking",
+    "prompt": "One manager per mixed group submits the negotiated order. Rank all five roles once, with first place receiving highest priority.",
+    "fields": [
+      [
+        "team",
+        "Mixed group letter announced in class",
+        "group"
+      ],
+      [
+        "rank1",
+        "Priority 1",
+        "select",
+        "Consumer",
+        "Employee",
+        "Shareholder",
+        "Supplier",
+        "Animal rights activist"
+      ],
+      [
+        "rank2",
+        "Priority 2",
+        "select",
+        "Consumer",
+        "Employee",
+        "Shareholder",
+        "Supplier",
+        "Animal rights activist"
+      ],
+      [
+        "rank3",
+        "Priority 3",
+        "select",
+        "Consumer",
+        "Employee",
+        "Shareholder",
+        "Supplier",
+        "Animal rights activist"
+      ],
+      [
+        "rank4",
+        "Priority 4",
+        "select",
+        "Consumer",
+        "Employee",
+        "Shareholder",
+        "Supplier",
+        "Animal rights activist"
+      ],
+      [
+        "rank5",
+        "Priority 5",
+        "select",
+        "Consumer",
+        "Employee",
+        "Shareholder",
+        "Supplier",
+        "Animal rights activist"
+      ],
+      [
+        "reason",
+        "Which trade-off decided your ranking?",
+        "text"
+      ]
+    ],
+    "primary": "rank1",
+    "question": "Which demand reached first place, and what did the group give up?",
+    "follow": "Compare two managers who ranked the same stakeholder differently before collecting the retention ballots."
+  },
+  {
+    "id": "mlf-vote",
+    "session": "dec15",
+    "group": "maple-leaf",
+    "title": "Maple Leaf Foods · Retain the manager",
+    "stage": "Retain the manager",
+    "prompt": "Each stakeholder role casts one ballot per mixed group. When two classmates share a role, agree on one spokesperson.",
+    "fields": [
+      [
+        "team",
+        "Mixed group letter announced in class",
+        "group"
+      ],
+      [
+        "role",
+        "Stakeholder role",
+        "choice",
+        "Consumer",
+        "Employee",
+        "Shareholder",
+        "Supplier",
+        "Animal rights activist"
+      ],
+      [
+        "decision",
+        "Retain the manager?",
+        "choice",
+        "Retain",
+        "Replace"
+      ],
+      [
+        "reason",
+        "What concession or unresolved demand determined your vote?",
+        "text"
+      ]
+    ],
+    "primary": "decision",
+    "question": "Does putting a stakeholder first buy their support?",
+    "follow": "Compare each group’s ranking with its five role ballots. Missing ballots remain visible in the denominator."
+  },
+  {
+    "id": "jetblue-board",
+    "session": "jan10",
+    "group": "jetblue",
+    "title": "JetBlue · Voluntary disclosure",
+    "stage": "Voluntary disclosure",
+    "prompt": "Choose a metric and decide where JetBlue should report it while disclosure remains voluntary.",
+    "fields": [
+      [
+        "metric",
+        "Named airline metric and unit from Exhibit 6",
+        "short"
+      ],
+      [
+        "decision",
+        "Reporting channel",
+        "choice",
+        "Form 10-K",
+        "Separate sustainability report",
+        "Defer disclosure"
+      ],
+      [
+        "reason",
+        "Which investor decision would this metric improve? Cite one case fact.",
+        "text"
+      ],
+      [
+        "objection",
+        "What is the strongest objection to your chosen channel?",
+        "text"
+      ]
+    ],
+    "primary": "decision",
+    "question": "Why might two directors disclose the same metric in different places?",
+    "follow": "Use the metric comparison to find a common measure. Ask who bears the cost of making the figure credible."
+  },
+  {
+    "id": "jetblue-rule",
+    "session": "jan10",
+    "group": "jetblue",
+    "title": "JetBlue · Common requirement",
+    "stage": "Common requirement",
+    "prompt": "Rival airlines would have to publish the same metric. Decide whether JetBlue should support that requirement.",
+    "fields": [
+      [
+        "decision",
+        "Support the common requirement?",
+        "choice",
+        "Support",
+        "Oppose"
+      ],
+      [
+        "reason",
+        "Which objection survives when competitors must report too? Why did your position change or hold?",
+        "text"
+      ]
+    ],
+    "primary": "decision",
+    "question": "Why might an airline favour a rule for everyone after choosing to defer on its own?",
+    "follow": "Contrast the original channel with the vote on the common rule. Separate first-mover costs from the cost of producing reliable information."
+  },
+  {
+    "id": "hkex-comment",
+    "session": "jan10",
+    "group": "hkex",
+    "title": "HKEX · Consultation comments",
+    "stage": "Consultation comments",
+    "prompt": "Read historical question 20(a) on transition-risk exposure. Write from your assigned perspective.",
+    "fields": [
+      [
+        "role",
+        "Perspective",
+        "choice",
+        "Issuer",
+        "Investor"
+      ],
+      [
+        "decision",
+        "Position on the proposed metric",
+        "choice",
+        "Adopt as proposed",
+        "Amend the provision",
+        "Omit the metric"
+      ],
+      [
+        "reason",
+        "Draft your comment. Which benefit or measurement cost matters, and what change do you want?",
+        "text"
+      ]
+    ],
+    "primary": "decision",
+    "question": "Where do issuers and investors disagree about the same disclosure?",
+    "follow": "Choose one comment from each perspective and put them on the projector before drafting the clause."
+  },
+  {
+    "id": "hkex-clause",
+    "session": "jan10",
+    "group": "hkex",
+    "title": "HKEX · Draft the provision",
+    "stage": "Draft the provision",
+    "prompt": "Take the exchange’s perspective. Use an issuer comment and an investor comment discussed in class to settle one provision.",
+    "fields": [
+      [
+        "decision",
+        "Recommended treatment",
+        "choice",
+        "Adopt as proposed",
+        "Amend the provision",
+        "Omit the metric"
+      ],
+      [
+        "clause",
+        "Write the wording you would adopt, including any transition or relief.",
+        "text"
+      ],
+      [
+        "reason",
+        "Whose objection does the wording address? What is still unresolved?",
+        "text"
+      ]
+    ],
+    "primary": "decision",
+    "question": "Which words in the proposed clause resolve a specific objection?",
+    "follow": "Compare the class wording with the historical provision after release. Which disagreement is about cost and which is about usefulness?"
+  },
+  {
+    "id": "apple-rating",
+    "session": "jan12",
+    "group": "apple-rating",
+    "title": "Apple climate · Weighted rating",
+    "stage": "Weighted rating",
+    "prompt": "Rate FY2016 progress on each dimension from 1 (little) to 5 (strong). Allocate 100% between the two. Your weighted score carries into the bond exercise.",
+    "fields": [
+      [
+        "facility",
+        "Score · own-facility electricity",
+        "choice",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      [
+        "supply",
+        "Score · supply-chain manufacturing",
+        "choice",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      [
+        "weight",
+        "Weight on own-facility electricity (%)",
+        "decimal",
+        0,
+        100,
+        1
+      ],
+      [
+        "reason",
+        "Which reported outcome and scope support your scores and weights? Include a page or figure.",
+        "text"
+      ],
+      [
+        "limit",
+        "Which measurement or attribution issue limits the conclusion?",
+        "text"
+      ]
+    ],
+    "primary": "score",
+    "question": "Would the class still disagree if everyone used the same weights?",
+    "follow": "Compare the submitted scores with scores recalculated at 50/50. Then ask how the two analysts interpreted the underlying evidence."
+  },
+  {
+    "id": "calyx-open",
+    "session": "jan12",
+    "group": "calyx",
+    "title": "Calyx · Initial decision",
+    "stage": "Initial decision",
+    "prompt": "Decide whether Calyx should accept fees from developers requesting a rating.",
+    "fields": [
+      [
+        "decision",
+        "Accept developer-paid ratings?",
+        "choice",
+        "Accept",
+        "Decline"
+      ]
+    ],
+    "primary": "decision",
+    "question": "Who gains access to a rating when the developer pays?",
+    "follow": "Identify the possible business benefit and the incentive a buyer would worry about."
+  },
+  {
+    "id": "calyx-final",
+    "session": "jan12",
+    "group": "calyx",
+    "title": "Calyx · Decision after challenge",
+    "stage": "Decision after challenge",
+    "prompt": "Record your final decision after hearing a contrary argument.",
+    "fields": [
+      [
+        "decision",
+        "Accept developer-paid ratings?",
+        "choice",
+        "Accept",
+        "Decline"
+      ],
+      [
+        "safeguard",
+        "What safeguard could a buyer verify after a poor rating?",
+        "text"
+      ],
+      [
+        "reason",
+        "Respond to the strongest objection to your position.",
+        "text"
+      ]
+    ],
+    "primary": "decision",
+    "question": "What would a buyer actually see if a paying developer disliked its rating?",
+    "follow": "Compare a student who changed position with one who held it. Which safeguard can an outsider verify?"
+  },
+  {
+    "id": "apple-bond",
+    "session": "jan16",
+    "group": "apple-bond",
+    "title": "Apple green bond · Submit a bid",
+    "stage": "Submit a bid",
+    "prompt": "Use the June 2017 information set. Enter yields in percent (for example, 3.125 means 3.125%). Submit before the historical pricing is revealed.",
+    "fields": [
+      [
+        "benchmark",
+        "Conventional Apple bond · maturity and coupon",
+        "short"
+      ],
+      [
+        "conventional",
+        "Conventional benchmark yield (%)",
+        "decimal",
+        -100,
+        100,
+        0.001
+      ],
+      [
+        "green",
+        "Minimum acceptable green yield (%)",
+        "decimal",
+        -100,
+        100,
+        0.001
+      ],
+      [
+        "reportedScore",
+        "January 12 score if your earlier response is unavailable (optional)",
+        "optionalScore",
+        1,
+        5,
+        0.01
+      ],
+      [
+        "reason",
+        "Why would you accept this yield? Connect the rating and use of proceeds to your bid.",
+        "text"
+      ],
+      [
+        "alternative",
+        "Why might another investor bid differently? Identify one comparability issue.",
+        "text"
+      ]
+    ],
+    "primary": "spread",
+    "question": "How much yield would investors give up for the same issuer, and what else might explain the spread?",
+    "follow": "Compare the greenium across climate scores. A common issuer helps control credit risk. Maturity, liquidity and mandate can still differ."
+  }
 ]
