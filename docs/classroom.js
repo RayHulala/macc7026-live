@@ -19,6 +19,7 @@ function store(key, value) {
 }
 const participant = store('macc7026.participant') || Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('')
 store('macc7026.participant',participant)
+let lastGoodStatus = '', disconnected = false, staffRound = ''
 let staffKey = sessionStorage.getItem('macc.staff') || ''
 if (mode==='staff' && location.hash.startsWith('#key=')) {
   staffKey = location.hash.slice(5)
@@ -107,6 +108,7 @@ function draw(d,parent) {
   for(const q of d.quotes||[])parent.append(el('article',q,'quote'))
 }
 function showStaff(s) {
+  if(staffRound!==s.round){selected.clear();filter='';staffRound=s.round}
   const r=byId[s.round]
   title.textContent='Classroom control'
   message(r ? r.title+' · '+(s.open?'Collecting':'Closed')+' · '+s.rows.length+' responses' : 'Ready to open the first round.')
@@ -146,6 +148,7 @@ function showStaff(s) {
   search.oninput=()=>{filter=search.value;rows()};rows();work.append(heading,search,list)
 }
 function staffLogin() {
+  if(work.querySelector('#key'))return
   const form=el('form');const key=input(form,'Staff key from the classroom host','key');key.type='password'
   form.append(el('button','Open dashboard'))
   form.onsubmit=e=>{e.preventDefault();staffKey=key.value.trim();sessionStorage.setItem('macc.staff',staffKey);last='';refresh()}
@@ -158,18 +161,19 @@ async function refresh() {
     const s=await api(mode==='staff'?'staff/view':mode==='display'?'display':'mine')
     if(current!==generation || busy)return
     const signature=JSON.stringify(s)
-    if(signature===last)return
+    if(signature===last){if(disconnected)message(lastGoodStatus);disconnected=false;return}
     const focused=document.activeElement, prevSearch=focused?.type==='search', cursor=prevSearch?focused.selectionStart:null
     if(mode==='staff' && focused?.id==='round' && last)return
     last=signature
     if(mode==='staff') {showStaff(s);if(prevSearch){const box=work.querySelector('[type=search]');box?.focus();box?.setSelectionRange(cursor,cursor)}}
     else if(mode==='display'){title.textContent=byId[s.round]?.title || 'Class results';message(s.round?s.n+' responses in this round':'');work.replaceChildren();draw(s,work)}
     else student(s)
+    lastGoodStatus=status.textContent;disconnected=false
   } catch(e){
     if(current!==generation)return
     message(e.message.includes('staff key')?e.message:'Connection interrupted. Your form stays here while we reconnect.')
-    if(mode==='staff'&&e.message.includes('staff key'))staffLogin()
-    last=''
+    disconnected=true
+    if(mode==='staff'&&e.message.includes('staff key')){last='';staffLogin()}
   }
 }
 function offline(){
