@@ -1,0 +1,901 @@
+{
+  "blackrock-open": {
+    "goal": "Distinguish financial returns, benefits to residents and the authority clients gave each fund.",
+    "fields": [
+      "reason"
+    ],
+    "fallback": "Who benefits from the upgrade in your argument, and why would that change either vote?",
+    "rules": [
+      {
+        "label": "Financial payoff",
+        "question": "Which cash flow changes, and how large must the saving be to justify the furnace?",
+        "when": [
+          [
+            "reason",
+            "mentions",
+            "fuel cost|energy cost|energy sav|fuel sav|pays? for itself|cash flow|operating cost"
+          ]
+        ]
+      },
+      {
+        "label": "Benefits outside the firm",
+        "question": "If residents benefit but portfolio returns fall, which fund could still authorise a yes vote?",
+        "when": [
+          [
+            "reason",
+            "mentions",
+            "residents?|communiti|public health|cleaner air|local pollution|externalit"
+          ]
+        ]
+      },
+      {
+        "label": "Voting authority",
+        "question": "The index fixes the holdings. What does it settle about the vote?",
+        "when": [
+          [
+            "reason",
+            "mentions",
+            "track.{0,16}index|index.{0,20}(track|passive|cannot)|passive fund"
+          ]
+        ]
+      },
+      {
+        "label": "Client mandate",
+        "question": "What limit have clients placed on the cost their fund may accept?",
+        "when": [
+          [
+            "reason",
+            "mentions",
+            "mandate|authori[sz]|client preference"
+          ]
+        ]
+      }
+    ]
+  },
+  "blackrock-return": {
+    "goal": "Identify what changed in a repeated vote under the original uncertain financial payoff.",
+    "fields": [
+      "reason"
+    ],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Changed ballot",
+        "question": "Which assumption about the upgrade or the client mandate moved your vote?",
+        "when": [
+          [
+            "movement",
+            "is",
+            "Switched"
+          ]
+        ]
+      },
+      {
+        "label": "Held ballot",
+        "question": "Did your reasoning change even though your votes stayed the same?",
+        "when": [
+          [
+            "movement",
+            "is",
+            "Held"
+          ]
+        ]
+      },
+      {
+        "label": "Financial payoff",
+        "question": "Which cash flow changes, and how large must the saving be to justify the furnace?",
+        "when": [
+          [
+            "reason",
+            "mentions",
+            "fuel cost|energy cost|energy sav|fuel sav|pays? for itself|cash flow|operating cost"
+          ]
+        ]
+      },
+      {
+        "label": "Benefits outside the firm",
+        "question": "If residents benefit but portfolio returns fall, which fund could still authorise a yes vote?",
+        "when": [
+          [
+            "reason",
+            "mentions",
+            "residents?|communiti|public health|cleaner air|local pollution|externalit"
+          ]
+        ]
+      },
+      {
+        "label": "Voting authority",
+        "question": "The index fixes the holdings. What does it settle about the vote?",
+        "when": [
+          [
+            "reason",
+            "mentions",
+            "track.{0,16}index|index.{0,20}(track|passive|cannot)|passive fund"
+          ]
+        ]
+      },
+      {
+        "label": "Client mandate",
+        "question": "What limit have clients placed on the cost their fund may accept?",
+        "when": [
+          [
+            "reason",
+            "mentions",
+            "mandate|authori[sz]|client preference"
+          ]
+        ]
+      }
+    ]
+  },
+  "blackrock-letter": {
+    "goal": "Test promises against what a fund manager can control and what clients authorised.",
+    "fields": [
+      "promiseA",
+      "promiseB"
+    ],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Promise about an outcome",
+        "question": "Can your fund deliver that outcome on its own? What promise could the client verify?",
+        "when": [
+          [
+            "promiseB",
+            "mentions",
+            "guarantee|ensure|eliminate|achieve|will cut"
+          ]
+        ]
+      },
+      {
+        "label": "Voting commitment",
+        "question": "What evidence would make the fund vote against the next proposal?",
+        "when": [
+          [
+            "promiseA",
+            "mentions",
+            "vot|support|oppose"
+          ]
+        ]
+      },
+      {
+        "label": "Mandate and cost",
+        "question": "How will clients see the cost the fund accepted on their behalf?",
+        "when": [
+          [
+            "promiseB",
+            "mentions",
+            "cost|return|mandate|report"
+          ]
+        ]
+      }
+    ]
+  },
+  "game-one": {
+    "goal": "Elicit the trade-off between own payoff and equal payoffs.",
+    "fields": [],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "$50 each",
+        "question": "How much of your own payoff did you give up, and what did the other player gain?",
+        "when": [
+          [
+            "allocation",
+            "is",
+            "$50 each"
+          ]
+        ]
+      },
+      {
+        "label": "$60 for me, $10 for the other player",
+        "question": "Would you make the same choice if the other player received $49? Why?",
+        "when": [
+          [
+            "allocation",
+            "is",
+            "$60 for me, $10 for the other player"
+          ]
+        ]
+      }
+    ]
+  },
+  "game-two": {
+    "goal": "Separate the decision to learn the payoffs from the subsequent allocation.",
+    "fields": [],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Keep hidden",
+        "question": "What information did you give up, and could seeing it have changed your choice?",
+        "when": [
+          [
+            "info",
+            "is",
+            "Keep hidden"
+          ]
+        ]
+      },
+      {
+        "label": "Reveal payoffs",
+        "question": "What did learning the other payoff change about your decision?",
+        "when": [
+          [
+            "info",
+            "is",
+            "Reveal payoffs"
+          ]
+        ]
+      }
+    ]
+  },
+  "bid-one": {
+    "goal": "Separate the share’s cash payoff from a donation that occurs regardless of the buyer.",
+    "fields": [
+      "reason"
+    ],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Above the dividend",
+        "question": "The gift happens anyway. What are you paying for above the dividend?",
+        "when": [
+          [
+            "bid",
+            "gt",
+            0.6
+          ]
+        ]
+      },
+      {
+        "label": "At the dividend",
+        "question": "What would have to change about the gift for you to bid above the dividend?",
+        "when": [
+          [
+            "bid",
+            "is",
+            0.6
+          ]
+        ]
+      },
+      {
+        "label": "Below the dividend",
+        "question": "Which assumption makes the share worth less than its cash dividend to you?",
+        "when": [
+          [
+            "bid",
+            "lt",
+            0.6
+          ]
+        ]
+      }
+    ]
+  },
+  "bid-two": {
+    "goal": "Use matched bids to isolate the effect of making the gift conditional on purchase.",
+    "fields": [
+      "reason"
+    ],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Raised",
+        "question": "Your bid rose when the gift became conditional. What changed about what your purchase achieves?",
+        "when": [
+          [
+            "movement",
+            "is",
+            "Raised"
+          ]
+        ]
+      },
+      {
+        "label": "Unchanged",
+        "question": "The gift now depends on your purchase. Why did your bid stay the same?",
+        "when": [
+          [
+            "movement",
+            "is",
+            "Unchanged"
+          ]
+        ]
+      },
+      {
+        "label": "Lowered",
+        "question": "What made you bid less even though your purchase now triggers the gift?",
+        "when": [
+          [
+            "movement",
+            "is",
+            "Lowered"
+          ]
+        ]
+      }
+    ]
+  },
+  "ferrari-open": {
+    "goal": "Contrast the cash-flow assumptions behind competing investment priorities.",
+    "fields": [],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Factory upgrades",
+        "question": "Which factory saving pays for the first euro you invest?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Factory upgrades"
+          ]
+        ]
+      },
+      {
+        "label": "Supplier materials",
+        "question": "Who bears the cost of cleaner inputs, and what would change your recommendation?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Supplier materials"
+          ]
+        ]
+      },
+      {
+        "label": "Vehicle electrification",
+        "question": "What margin or customer-demand estimate would reverse your recommendation?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Vehicle electrification"
+          ]
+        ]
+      }
+    ]
+  },
+  "ferrari-board": {
+    "goal": "Compare the scope of the exhibit evidence with the financial assumption behind the final choice.",
+    "fields": [
+      "reversal",
+      "evidence",
+      "reason"
+    ],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Factory upgrades",
+        "question": "Which factory saving pays for the first euro you invest?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Factory upgrades"
+          ]
+        ]
+      },
+      {
+        "label": "Supplier materials",
+        "question": "Who bears the cost of cleaner inputs, and what would change your recommendation?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Supplier materials"
+          ]
+        ]
+      },
+      {
+        "label": "Vehicle electrification",
+        "question": "What margin or customer-demand estimate would reverse your recommendation?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Vehicle electrification"
+          ]
+        ]
+      }
+    ]
+  },
+  "rebate-policy": {
+    "goal": "Contrast fairness measured in dollars and relative to income.",
+    "fields": [
+      "reason"
+    ],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Rule A",
+        "question": "Which household bears the largest share of income under your rule?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Rule A"
+          ]
+        ]
+      },
+      {
+        "label": "Rule B",
+        "question": "Would you still choose that rule if the class ranked burdens in dollars?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Rule B"
+          ]
+        ]
+      }
+    ]
+  },
+  "mlf-demand": {
+    "goal": "Find two demands that could be met through one action.",
+    "fields": [
+      "demand",
+      "reason"
+    ],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Consumer",
+        "question": "Which product change would make your demand worth its cost to consumers?",
+        "when": [
+          [
+            "role",
+            "is",
+            "Consumer"
+          ]
+        ]
+      },
+      {
+        "label": "Employee",
+        "question": "What could the manager promise employees that a different role could also support?",
+        "when": [
+          [
+            "role",
+            "is",
+            "Employee"
+          ]
+        ]
+      },
+      {
+        "label": "Shareholder",
+        "question": "What measurable benefit would justify your concession?",
+        "when": [
+          [
+            "role",
+            "is",
+            "Shareholder"
+          ]
+        ]
+      },
+      {
+        "label": "Supplier",
+        "question": "What purchase commitment would let you make the requested investment?",
+        "when": [
+          [
+            "role",
+            "is",
+            "Supplier"
+          ]
+        ]
+      },
+      {
+        "label": "Animal rights activist",
+        "question": "Which welfare commitment could an outsider verify?",
+        "when": [
+          [
+            "role",
+            "is",
+            "Animal rights activist"
+          ]
+        ]
+      }
+    ]
+  },
+  "mlf-rank": {
+    "goal": "Compare which demand received priority and what the manager traded away.",
+    "fields": [
+      "reason"
+    ],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Consumer",
+        "question": "Why did this demand come first, and what did the lowest-ranked role receive in exchange?",
+        "when": [
+          [
+            "rank1",
+            "is",
+            "Consumer"
+          ]
+        ]
+      },
+      {
+        "label": "Employee",
+        "question": "Why did this demand come first, and what did the lowest-ranked role receive in exchange?",
+        "when": [
+          [
+            "rank1",
+            "is",
+            "Employee"
+          ]
+        ]
+      },
+      {
+        "label": "Shareholder",
+        "question": "Why did this demand come first, and what did the lowest-ranked role receive in exchange?",
+        "when": [
+          [
+            "rank1",
+            "is",
+            "Shareholder"
+          ]
+        ]
+      },
+      {
+        "label": "Supplier",
+        "question": "Why did this demand come first, and what did the lowest-ranked role receive in exchange?",
+        "when": [
+          [
+            "rank1",
+            "is",
+            "Supplier"
+          ]
+        ]
+      },
+      {
+        "label": "Animal rights activist",
+        "question": "Why did this demand come first, and what did the lowest-ranked role receive in exchange?",
+        "when": [
+          [
+            "rank1",
+            "is",
+            "Animal rights activist"
+          ]
+        ]
+      }
+    ]
+  },
+  "mlf-vote": {
+    "goal": "Test whether support follows rank or the substance of the concession.",
+    "fields": [
+      "reason"
+    ],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Retain",
+        "question": "Which commitment secured your support, and where did your role finish?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Retain"
+          ]
+        ]
+      },
+      {
+        "label": "Replace",
+        "question": "Which change would have won your vote, and would a higher ranking alone have done it?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Replace"
+          ]
+        ]
+      }
+    ]
+  },
+  "jetblue-board": {
+    "goal": "Separate investor usefulness from the cost of the reporting channel.",
+    "fields": [
+      "objection",
+      "reason"
+    ],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Form 10-K",
+        "question": "Which investor estimate changes enough to justify including the metric in the filing?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Form 10-K"
+          ]
+        ]
+      },
+      {
+        "label": "Separate sustainability report",
+        "question": "What would make the metric credible in a separate report?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Separate sustainability report"
+          ]
+        ]
+      },
+      {
+        "label": "Defer disclosure",
+        "question": "What would need to change for you to disclose now?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Defer disclosure"
+          ]
+        ]
+      }
+    ]
+  },
+  "jetblue-rule": {
+    "goal": "Separate first-mover costs from measurement and verification costs under a common requirement.",
+    "fields": [
+      "reason"
+    ],
+    "fallback": "Which cost or benefit survives when disclosure becomes mandatory for everyone?",
+    "rules": [
+      {
+        "label": "Deferred alone, supports a common rule",
+        "question": "What changes for JetBlue when its competitors must report the same metric?",
+        "when": [
+          [
+            "previous",
+            "is",
+            "Defer disclosure"
+          ],
+          [
+            "decision",
+            "is",
+            "Support"
+          ]
+        ]
+      },
+      {
+        "label": "Measurement or verification cost",
+        "question": "Suppose every airline uses the same definition. Which verification cost still falls on JetBlue?",
+        "when": [
+          [
+            "reason",
+            "mentions",
+            "verif|assur|audit|measurement cost|cost.{0,12}measur"
+          ]
+        ]
+      },
+      {
+        "label": "Comparability",
+        "question": "Which investor decision improves once competitors publish comparable figures?",
+        "when": [
+          [
+            "reason",
+            "mentions",
+            "compar|common definition|same basis"
+          ]
+        ]
+      }
+    ]
+  },
+  "hkex-comment": {
+    "goal": "Identify an issuer cost and an investor benefit that one provision must reconcile.",
+    "fields": [
+      "reason"
+    ],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Issuer",
+        "question": "Which part of the proposed metric is expensive to measure reliably?",
+        "when": [
+          [
+            "role",
+            "is",
+            "Issuer"
+          ]
+        ]
+      },
+      {
+        "label": "Investor",
+        "question": "What decision would improve with the proposed metric, and at what precision?",
+        "when": [
+          [
+            "role",
+            "is",
+            "Investor"
+          ]
+        ]
+      }
+    ]
+  },
+  "hkex-clause": {
+    "goal": "Test whether competing interpretations are resolved by the precise words of the clause.",
+    "fields": [
+      "clause",
+      "reason"
+    ],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Adopt as proposed",
+        "question": "Which exact words give two issuers a common boundary?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Adopt as proposed"
+          ]
+        ]
+      },
+      {
+        "label": "Amend the provision",
+        "question": "Which phrase resolves the objection, and who can still interpret it differently?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Amend the provision"
+          ]
+        ]
+      },
+      {
+        "label": "Omit the metric",
+        "question": "What information would investors lose if the metric were omitted?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Omit the metric"
+          ]
+        ]
+      }
+    ]
+  },
+  "apple-rating": {
+    "goal": "Distinguish disagreement about weights from disagreement about component scores.",
+    "fields": [
+      "reason",
+      "limit"
+    ],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Facilities weighted more",
+        "question": "If we set both weights to 50%, which difference of opinion survives?",
+        "when": [
+          [
+            "weight",
+            "gt",
+            50
+          ]
+        ]
+      },
+      {
+        "label": "Manufacturing weighted more",
+        "question": "What justifies the manufacturing weight, and how strong is the evidence for its component score?",
+        "when": [
+          [
+            "weight",
+            "lt",
+            50
+          ]
+        ]
+      },
+      {
+        "label": "Equal weights",
+        "question": "What would justify changing your weights while keeping the evidence fixed?",
+        "when": [
+          [
+            "weight",
+            "is",
+            50
+          ]
+        ]
+      }
+    ]
+  },
+  "calyx-open": {
+    "goal": "Contrast coverage and incentives when developers pay.",
+    "fields": [],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Accept",
+        "question": "What could the buyer verify if a developer received a poor rating?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Accept"
+          ]
+        ]
+      },
+      {
+        "label": "Decline",
+        "question": "What new projects might go unrated if developers cannot pay?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Decline"
+          ]
+        ]
+      }
+    ]
+  },
+  "calyx-final": {
+    "goal": "Test which safeguards remain observable after an unfavourable rating.",
+    "fields": [
+      "safeguard",
+      "reason"
+    ],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Accept",
+        "question": "What could the buyer verify if a developer received a poor rating?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Accept"
+          ]
+        ]
+      },
+      {
+        "label": "Decline",
+        "question": "What new projects might go unrated if developers cannot pay?",
+        "when": [
+          [
+            "decision",
+            "is",
+            "Decline"
+          ]
+        ]
+      }
+    ]
+  },
+  "apple-bond": {
+    "goal": "Compare yield concessions and distinguish issuer quality from the merits of this bond.",
+    "fields": [
+      "reason",
+      "alternative"
+    ],
+    "fallback": "Which assumption matters most for your answer?",
+    "rules": [
+      {
+        "label": "Accepts less yield",
+        "question": "What benefit of this particular bond justifies the yield you give up? How would you rule out liquidity?",
+        "when": [
+          [
+            "spread",
+            "gt",
+            0
+          ]
+        ]
+      },
+      {
+        "label": "Requires more yield",
+        "question": "What risk leads you to require more yield than on your conventional benchmark?",
+        "when": [
+          [
+            "spread",
+            "lt",
+            0
+          ]
+        ]
+      },
+      {
+        "label": "Same yield",
+        "question": "What would the use-of-proceeds commitment need to change to move your bid?",
+        "when": [
+          [
+            "spread",
+            "is",
+            0
+          ]
+        ]
+      }
+    ]
+  }
+}

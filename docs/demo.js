@@ -30,7 +30,7 @@ function summary(r,rows) {
 export function room(r,path,body) {
   const s=read(), rows=s.vote?[s.vote,...examples]:examples
   if(path==='mine')return {round:r.id,open:s.open,received:!!s.vote}
-  if(path==='staff/view')return {round:r.id,open:s.open,rows,summary:summary(r,rows),display:s.display}
+  if(path==='staff/view')return {round:r.id,open:s.open,rows:rows.map(row=>({...row,callId:examples.includes(row)?examples.indexOf(row):'practice'})),summary:summary(r,rows),display:s.display}
   if(path==='display')return s.display
   if(path==='submit'){
     if(!s.open)throw Error('Practice voting is closed. Reopen it on the example instructor dashboard.')

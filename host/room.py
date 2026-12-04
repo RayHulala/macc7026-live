@@ -1,6 +1,7 @@
 """MACC7026 classroom host. All identifiable records live in a local SQLite file."""
 from outcomes import summarize, staff_context, quote_labels
 import casework
+from coach import Coach, CoachError, configured_region
 import argparse
 import contextlib
 import hmac
@@ -17,7 +18,7 @@ from urllib.parse import urlsplit
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 ROUNDS = {r["id"]: r for r in json.loads((DOCS / "activities.json").read_text())}
 ORIGINS = {"https://rayhulala.github.io", "https://ruishenzhang.com", "https://www.ruishenzhang.com"}
-PUBLIC_FILES = {"index.html", "classroom.css", "classroom.js", "demo.js", "activities.json", "room.json", "results.js", "rehearsal.json"}
+PUBLIC_FILES = {"index.html", "classroom.css", "classroom.js", "demo.js", "coldcalls.js", "probes.json", "activities.json", "room.json", "results.js", "rehearsal.json"}
 class Invalid(Exception): pass
 
 def require(condition, msg):
@@ -228,7 +229,7 @@ class Handler(BaseHTTPRequestHandler):
             require(isinstance(body,dict),"Invalid request.")
         except (ValueError,Invalid): return self.send(400,{"error":"Invalid request."})
         path=urlsplit(self.path).path
-        if path not in ("/api/submit","/api/branch","/api/staff/open","/api/staff/close","/api/staff/hide","/api/staff/release"):
+        if path not in ("/api/submit","/api/branch","/api/staff/open","/api/staff/close","/api/staff/hide","/api/staff/release","/api/staff/coach"):
             return self.send(404,{"error":"Unknown action."})
         self.handle_api(path[5:],body)
     def handle_api(self,path,body):
@@ -236,10 +237,19 @@ class Handler(BaseHTTPRequestHandler):
         try:
             with contextlib.closing(sqlite3.connect(self.server.db,timeout=15)) as c, c:
                 c.execute("BEGIN IMMEDIATE" if self.command=="POST" else "BEGIN")
-                result=action(c,path,body,staff,self.headers.get("X-Participant",""))
+                if path=="staff/coach":
+                    if not staff:raise PermissionError()
+                    rid=c.execute("SELECT active FROM control WHERE id=1").fetchone()[0]
+                    require(rid and body.get("round")==rid,"The round changed.")
+                    n=c.execute("SELECT count(*) FROM response WHERE round=?",(rid,)).fetchone()[0]
+                    result=self.server.coach.command(rid,body.get("op"),body.get("counts"),n)
+                else:
+                    result=action(c,path,body,staff,self.headers.get("X-Participant",""))
+                    if path=="staff/open":self.server.coach.reset(body["round"])
+                    if path=="staff/view":result["ai"]=self.server.coach.status(result["round"])
             self.send(200,result)
         except PermissionError: self.send(403,{"error":"Enter the staff key from your launcher."})
-        except Invalid as e: self.send(409,{"error":str(e)})
+        except (Invalid,CoachError) as e: self.send(409,{"error":str(e)})
         except sqlite3.Error: self.send(503,{"error":"Room is busy. Please retry."})
 
 class RoomServer(ThreadingHTTPServer):
@@ -256,4 +266,5 @@ if __name__=="__main__":
     db,key=init(args.data)
     server=RoomServer((args.bind,args.port),Handler)
     server.db,server.secret=db,key
+    server.coach=Coach(configured_region())
     server.serve_forever()

@@ -19,8 +19,13 @@ const meetings = {
 const meetingOf=r=>r.session || 'dec06'
 const requested=params.get('session')
 const session=Object.hasOwn(meetings,requested)?requested:null
-const demo = isDemo ? await import('./demo.js?v=1') : null
+const demo = isDemo ? await import('./demo.js?v=2') : null
 const selected = new Set()
+let coldCalls=null
+if(mode==='staff'){
+  const [{makePanel},rubrics]=await Promise.all([import('./coldcalls.js?v=1'),fetch('probes.json').then(r=>r.json())])
+  coldCalls=makePanel(rubrics,api,isDemo)
+}
 let endpoint = publicSite ? '' : location.origin, last = '', busy = false, filter = '', staffChoice = '', generation = 0
 function el(tag, text, cls) {
   const e = document.createElement(tag)
@@ -180,6 +185,7 @@ function showStaff(s) {
   const link=el('a','Open projector page','link');link.href=isDemo?'?view=demo-display':'?view=display';if(!isDemo)link.target='_blank';link.rel='noopener';controls.append(link)
   work.replaceChildren(controls)
   if(!r)return
+  coldCalls.mount(work)
   const summary=el('section');work.append(summary)
   const heading=el('h2',isDemo?'Named responses · practice room':'Named responses'), search=el('input');search.type='search';search.placeholder='Name, choice, reason, or “Switched”';search.value=filter;search.setAttribute('aria-label','Filter named responses')
   const roster=el('section',undefined,'roster')
@@ -264,6 +270,7 @@ async function refresh() {
   try {
     const s=await api(mode==='staff'?'staff/view':mode==='display'?'display':'mine')
     if(current!==generation || busy)return
+    if(mode==='staff')coldCalls.update(s,byId[s.round])
     const signature=JSON.stringify(s)
     if(signature===last){if(disconnected)message(lastGoodStatus);disconnected=false;return}
     const focused=document.activeElement, prevSearch=focused?.type==='search', cursor=prevSearch?focused.selectionStart:null
@@ -372,7 +379,7 @@ if(isDemo){
 }else if(mode==='preview'){await preview()} else {
 await discover();await refresh()
 let ticks=0
-async function poll(){try{if(publicSite && (++ticks%6===0 || !endpoint))await discover();await refresh()}finally{setTimeout(poll,3500+Math.random()*1300)}}
-setTimeout(poll,3500)
+async function poll(){try{if(publicSite && (++ticks%6===0 || !endpoint))await discover();await refresh()}finally{setTimeout(poll,mode==='staff'?1500:3500+Math.random()*1300)}}
+setTimeout(poll,mode==='staff'?1500:3500)
 
 }
