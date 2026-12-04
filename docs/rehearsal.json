@@ -1,0 +1,248 @@
+{
+  "blackrock-open": {
+    "round": "blackrock-open",
+    "n": 84,
+    "charts": [
+      {
+        "title": "Opening vote \u00b7 A / B",
+        "counts": {
+          "Yes / Yes": 22,
+          "Yes / No": 5,
+          "No / Yes": 38,
+          "No / No": 19
+        }
+      }
+    ],
+    "outcomes": {
+      "transitions": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "quotes": []
+  },
+  "game-one": {
+    "round": "game-one",
+    "n": 84,
+    "charts": [
+      {
+        "title": "Allocation",
+        "counts": {
+          "$60 for me, $10 for the other player": 32,
+          "$50 each": 52
+        }
+      }
+    ],
+    "outcomes": {},
+    "quotes": []
+  },
+  "game-two": {
+    "round": "game-two",
+    "n": 84,
+    "charts": [
+      {
+        "title": "Information choice",
+        "counts": {
+          "Reveal payoffs": 54,
+          "Keep hidden": 30
+        }
+      },
+      {
+        "title": "My payoff",
+        "counts": {
+          "$60": 53,
+          "$50": 31
+        }
+      }
+    ],
+    "outcomes": {
+      "byVersion": [
+        [
+          8,
+          19
+        ],
+        [
+          22,
+          5
+        ],
+        [
+          12,
+          3
+        ],
+        [
+          11,
+          4
+        ]
+      ]
+    },
+    "quotes": []
+  },
+  "blackrock-return": {
+    "round": "blackrock-return",
+    "n": 84,
+    "charts": [
+      {
+        "title": "Opening vote \u00b7 A / B",
+        "counts": {
+          "Yes / Yes": 22,
+          "Yes / No": 5,
+          "No / Yes": 38,
+          "No / No": 19
+        }
+      },
+      {
+        "title": "Return vote \u00b7 A / B",
+        "counts": {
+          "Yes / Yes": 16,
+          "Yes / No": 2,
+          "No / Yes": 54,
+          "No / No": 12
+        }
+      }
+    ],
+    "note": "21 of 84 matched students changed at least one vote.",
+    "outcomes": {
+      "transitions": [
+        [
+          14,
+          0,
+          8,
+          0
+        ],
+        [
+          1,
+          2,
+          2,
+          0
+        ],
+        [
+          1,
+          0,
+          36,
+          1
+        ],
+        [
+          0,
+          0,
+          8,
+          11
+        ]
+      ]
+    },
+    "quotes": [
+      "I would support the upgrade for the index fund if the energy savings justify the cost. I would want the board\u2019s estimate first.",
+      "For the climate fund, clients have already authorised some sacrifice. My vote depends on the emissions avoided per dollar spent."
+    ],
+    "quoteLabels": [
+      "Backed both funds",
+      "Backed the climate fund only"
+    ]
+  },
+  "blackrock-letter": {
+    "round": "blackrock-letter",
+    "n": 84,
+    "charts": [],
+    "outcomes": {},
+    "quotes": [
+      "We will support an upgrade when expected savings or avoided risks justify its cost to your portfolio.",
+      "We will report the estimated emissions reduction and the cost we accepted under your mandate."
+    ],
+    "quoteLabels": [
+      "Promise to index clients",
+      "Promise to climate clients"
+    ]
+  },
+  "bid-one": {
+    "round": "bid-one",
+    "n": 84,
+    "charts": [
+      {
+        "title": "Unconditional gift",
+        "counts": {
+          "Below $0.60": 6,
+          "$0.60": 35,
+          "$0.61\u20130.99": 28,
+          "$1.00": 12,
+          "Above $1.00": 3
+        }
+      }
+    ],
+    "outcomes": {
+      "openingMedian": null,
+      "currentMedian": 65.0,
+      "changeMedian": null,
+      "changes": [
+        0,
+        0,
+        0
+      ]
+    },
+    "quotes": []
+  },
+  "bid-two": {
+    "round": "bid-two",
+    "n": 84,
+    "charts": [
+      {
+        "title": "Unconditional gift",
+        "counts": {
+          "Below $0.60": 6,
+          "$0.60": 35,
+          "$0.61\u20130.99": 28,
+          "$1.00": 12,
+          "Above $1.00": 3
+        }
+      },
+      {
+        "title": "Conditional gift",
+        "counts": {
+          "Below $0.60": 8,
+          "$0.60": 13,
+          "$0.61\u20130.99": 47,
+          "$1.00": 5,
+          "Above $1.00": 11
+        }
+      }
+    ],
+    "outcomes": {
+      "openingMedian": 65.0,
+      "currentMedian": 75.0,
+      "changeMedian": 10.0,
+      "changes": [
+        48,
+        24,
+        12
+      ]
+    },
+    "quotes": [
+      "I raised my bid because my purchase now determines whether the charity receives anything.",
+      "I kept the same price. I would rather give separately and choose the charity myself."
+    ],
+    "quoteLabels": [
+      "$0.60 \u2192 $0.75",
+      "$0.60 \u2192 $0.60"
+    ]
+  }
+}

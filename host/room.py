@@ -1,4 +1,5 @@
 """MACC7026 classroom host. All identifiable records live in a local SQLite file."""
+from outcomes import summarize, staff_context, quote_labels
 import argparse
 import contextlib
 import hmac
@@ -15,7 +16,7 @@ from urllib.parse import urlsplit
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 ROUNDS = {r["id"]: r for r in json.loads((DOCS / "activities.json").read_text())}
 ORIGINS = {"https://rayhulala.github.io", "https://ruishenzhang.com", "https://www.ruishenzhang.com"}
-PUBLIC_FILES = {"index.html", "classroom.css", "classroom.js", "activities.json", "room.json"}
+PUBLIC_FILES = {"index.html", "classroom.css", "classroom.js", "activities.json", "room.json", "results.js", "rehearsal.json"}
 class Invalid(Exception): pass
 
 def require(condition, msg):
@@ -68,6 +69,10 @@ def aggregate(c, rid):
     else:
         for field,label,kind,*options in ROUNDS[rid]["fields"]:
             if kind=="choice": chart(label,{v:sum(x[field]==v for x in rows) for v in options})
+    prev_id = {"blackrock-return":"blackrock-open","bid-two":"bid-one"}.get(rid)
+    earlier = records(c,prev_id) if prev_id else []
+    versions = dict(c.execute("SELECT student,version FROM branch")) if rid=="game-two" else {}
+    result["outcomes"] = summarize(rid,rows,earlier,versions)
     return result
 
 def branch_view(info, version):
@@ -91,6 +96,9 @@ def action(c, path, body, staff, student):
                 for x in rows:
                     old=before.get(x["student"])
                     x["movement"]=("Unmatched" if not old else ("Switched" if (old["a"],old["b"])!=(x["a"],x["b"]) else "Held"))
+            if rid in ("blackrock-return","bid-two"):
+                prior = "blackrock-open" if rid=="blackrock-return" else "bid-one"
+                staff_context(rid,rows,records(c,prior))
             # Student bearer credentials never leave the API.
             for x in rows: x.pop("student")
             return {"round":rid,"open":bool(opened),"rows":rows,"summary":aggregate(c,rid) if rid else {},"display":json.loads(published)}
@@ -108,6 +116,8 @@ def action(c, path, body, staff, student):
             require(isinstance(quotes,list) and len(quotes)<=2,"Choose up to two excerpts.")
             display["quotes"]=[clean(q,800) for q in quotes]
             if rid.startswith("game-"): display["quotes"]=[]
+            earlier = records(c,"bid-one") if rid=="bid-two" else []
+            display["quoteLabels"] = quote_labels(rid,records(c,rid),earlier,display["quotes"])
             c.execute("UPDATE control SET release=? WHERE id=1",(json.dumps(display),))
         else: raise Invalid("Unknown command.")
         return {"ok":True}

@@ -1,3 +1,4 @@
+import {renderResults} from './results.js?v=2'
 const params = new URLSearchParams(location.search)
 const mode = params.get('view') || 'student'
 const activity = params.get('activity') || ''
@@ -19,6 +20,8 @@ function store(key, value) {
 }
 const participant = store('macc7026.participant') || Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('')
 store('macc7026.participant',participant)
+document.body.dataset.view=mode
+let cohort=null
 let lastGoodStatus = '', disconnected = false, staffRound = ''
 let staffKey = sessionStorage.getItem('macc.staff') || ''
 if (mode==='staff' && location.hash.startsWith('#key=')) {
@@ -91,24 +94,8 @@ function student(s) {
   }
   work.replaceChildren(form)
 }
-function draw(d,parent) {
-  if(!d.round){parent.append(el('p','Waiting for the instructor to release results.'));return}
-  if(d.note)parent.append(el('p',d.note,'panel'))
-  const charts=el('div',undefined,'compare')
-  const maximum=Math.max(1,...d.charts.flatMap(c=>Object.values(c.counts)))
-  for(const c of d.charts) {
-    const card=el('article');card.append(el('h2',c.title))
-    for(const [label,count] of Object.entries(c.counts)) {
-      const row=el('div',undefined,'chart'),track=el('div',undefined,'track'),bar=el('div',undefined,'bar')
-      bar.style.width=(100*count/maximum)+'%';track.append(bar);row.append(el('span',label),track,el('b',String(count)));card.append(row)
-    }
-    charts.append(card)
-  }
-  parent.append(charts)
-  for(const q of d.quotes||[])parent.append(el('article',q,'quote'))
-}
 function showStaff(s) {
-  if(staffRound!==s.round){selected.clear();filter='';staffRound=s.round}
+  if(staffRound!==s.round){selected.clear();filter='';cohort=null;staffRound=s.round}
   const r=byId[s.round]
   title.textContent='Classroom control'
   message(r ? r.title+' · '+(s.open?'Collecting':'Closed')+' · '+s.rows.length+' responses' : 'Ready to open the first round.')
@@ -117,7 +104,7 @@ function showStaff(s) {
   for(const rr of rounds){const o=el('option',rr.title);o.value=rr.id;select.append(o)}
   select.value=staffChoice || s.round || rounds[0].id
   select.onchange=()=>{staffChoice=select.value}
-  async function act(path,body) {await api('staff/'+path,body);selected.clear();last='';generation++;await refresh()}
+  async function act(path,body) {await api('staff/'+path,body);if(path==='open')selected.clear();last='';generation++;await refresh()}
   controls.append(label,select,button('Open selected round',()=>act('open',{round:select.value})))
   if(s.open)controls.append(button('Close voting',()=>act('close',{}),true))
   if(r && !s.open)controls.append(button('Release results',()=>act('release',{round:r.id,quotes:[...selected]})))
@@ -125,27 +112,58 @@ function showStaff(s) {
   const link=el('a','Open projector page','link');link.href='?view=display';link.target='_blank';link.rel='noopener';controls.append(link)
   work.replaceChildren(controls)
   if(!r)return
-  const summary=el('section');draw(s.summary,summary);work.append(summary)
+  const summary=el('section');work.append(summary)
   const heading=el('h2','Named responses'), search=el('input');search.type='search';search.placeholder='Name, choice, reason, or “Switched”';search.value=filter;search.setAttribute('aria-label','Filter named responses')
-  const list=el('section')
+  const roster=el('section',undefined,'roster')
+  const filters=el('div',undefined,'cohorts'),list=el('section')
+  heading.id='respondents'
+  function choose(label,test){
+    cohort={label,test};filter='';search.value='';rows();heading.scrollIntoView({behavior:'smooth',block:'start'})
+  }
+  for(const tag of (r.id==='bid-two'?['Raised','Unchanged','Lowered']:r.id==='blackrock-return'?['Switched','Held']:[])){
+    filters.append(button(tag,()=>choose(tag,x=>x.movement===tag),true))
+  }
+  const badge=el('p',undefined,'filter-state')
+  filters.append(button('Show everyone',()=>{cohort=null;filter='';search.value='';rows()},true))
   function rows() {
     list.replaceChildren()
-    const filtered=s.rows.filter(row=>Object.values(row).join(' ').toLowerCase().includes(filter.toLowerCase()))
+    const filtered=s.rows.filter(row=>(!cohort||cohort.test(row))&&Object.values(row).join(' ').toLowerCase().includes(filter.toLowerCase()))
+    badge.textContent=(cohort?cohort.label+' · ':'')+filtered.length+' matching responses'+(r.fields.some(f=>f[2]==='text')?' · Select up to two excerpts for the projector.':'')
+    if(!filtered.length)return
+    const table=el('table',undefined,'response-table'),head=table.createTHead().insertRow()
+    for(const label of ['Student','Decision','Reasoning'])head.append(el('th',label))
+    const body=table.createTBody()
+    const labelVote=row=>row.a==='Yes'?(row.b==='Yes'?'Both funds':'Index only'):(row.b==='Yes'?'Climate only':'Neither fund')
     for(const row of filtered){
-      const card=el('article');card.append(el('h2',row.name+(row.movement?' · '+row.movement:'')))
-      for(const [k,label,kind] of r.fields){
-        const value=String(row[k]);card.append(el('p',label+' — '+value))
-        if(kind==='text'){
-          const check=el('input');check.type='checkbox';check.checked=selected.has(value)
-          const l=el('label',undefined,'choice');l.append(check,document.createTextNode('Select excerpt for display'))
-          check.onchange=()=>{if(check.checked && selected.size===2){check.checked=false;message('Choose up to two excerpts.');return}
-            if(check.checked)selected.add(value);else selected.delete(value)}
-          card.append(l)
-        }
-      }list.append(card)
+      const tr=body.insertRow();tr.insertCell().textContent=row.name
+      const pos=tr.insertCell(),reasons=tr.insertCell()
+      if(row.a){
+        const prior=['Both funds','Index only','Climate only','Neither fund'][row.priorBallot]
+        pos.textContent=(prior?prior+' → ':'')+labelVote(row)
+      }else if(row.bid!==undefined){
+        pos.textContent=(row.priorBid!==undefined?'$'+row.priorBid.toFixed(2)+' → ':'')+'$'+row.bid.toFixed(2)
+      }else if(row.info){pos.textContent=row.info+' · '+row.own}
+      else pos.textContent=row.allocation || 'Client letters'
+      if(row.movement)pos.append(el('small',row.movement))
+      const fields=r.fields.filter(f=>f[2]==='text')
+      if(!fields.length)reasons.textContent='—'
+      for(const [k,label] of fields){
+        const value=String(row[k])
+        const check=el('input');check.type='checkbox';check.checked=selected.has(value)
+        check.setAttribute('aria-label','Select excerpt from '+row.name+': '+value)
+        const l=el('label',undefined,'excerpt-choice')
+        l.append(check,el('span',(fields.length>1?label+' · ':'')+value));reasons.append(l)
+        check.onchange=()=>{if(check.checked && selected.size===2){check.checked=false;message('Choose up to two excerpts.');return}
+          if(check.checked)selected.add(value);else selected.delete(value)}
+      }
     }
+    list.append(table)
   }
-  search.oninput=()=>{filter=search.value;rows()};rows();work.append(heading,search,list)
+  search.oninput=()=>{filter=search.value;rows()};rows();roster.append(heading,search,filters,badge,list);work.append(roster)
+  renderResults(s.summary,summary,(i,j)=>{
+    const labels=['Both','Index','Climate','Neither']
+    choose(labels[i]+' → '+labels[j],row=>row.priorBallot===i && (row.a==='Yes'?0:2)+(row.b==='Yes'?0:1)===j)
+  })
 }
 function staffLogin() {
   if(work.querySelector('#key'))return
@@ -166,7 +184,7 @@ async function refresh() {
     if(mode==='staff' && focused?.id==='round' && last)return
     last=signature
     if(mode==='staff') {showStaff(s);if(prevSearch){const box=work.querySelector('[type=search]');box?.focus();box?.setSelectionRange(cursor,cursor)}}
-    else if(mode==='display'){title.textContent=byId[s.round]?.title || 'Class results';message(s.round?s.n+' responses in this round':'');work.replaceChildren();draw(s,work)}
+    else if(mode==='display'){title.textContent=byId[s.round]?.title || 'Class results';message(s.round?s.n+' responses in this round':'');work.replaceChildren();renderResults(s,work)}
     else student(s)
     lastGoodStatus=status.textContent;disconnected=false
   } catch(e){
@@ -185,22 +203,28 @@ function offline(){
   for(const [key,line] of Object.entries(lines)){if(!activity || activity===key)list.append(el('li',line))}
   card.append(list);work.append(card)
 }
-function preview(){
-  document.querySelector('#mode').textContent='Projector rehearsal'
-  title.textContent='Class results'
-  message('Illustrative responses. Choose a discussion to preview the display.')
-  const examples=[
-    {round:'blackrock-return',n:12,note:'4 of 12 matched students changed at least one vote.',charts:[
-     {title:'Opening vote · A / B',counts:{'Yes / Yes':5,'Yes / No':1,'No / Yes':4,'No / No':2}},
-     {title:'Return vote · A / B',counts:{'Yes / Yes':3,'Yes / No':1,'No / Yes':7,'No / No':1}}],
-      quotes:['For the index fund I would first ask whether energy savings cover the cost.','Fund B’s clients authorised a financial cost. I would ask how large the emissions reduction is.']},
-    {round:'game-two',n:12,charts:[{title:'Information choice',counts:{'Reveal payoffs':7,'Keep hidden':5}},{title:'My payoff',counts:{'$60':8,'$50':4}}]},
-    {round:'bid-two',n:12,charts:[{title:'Unconditional gift',counts:{'Below $0.60':1,'$0.60':6,'$0.61–0.99':4,'$1.00':1,'Above $1.00':0}},
-     {title:'Conditional gift',counts:{'Below $0.60':0,'$0.60':3,'$0.61–0.99':5,'$1.00':4,'Above $1.00':0}}]}]
-  const tabs=el('section'),body=el('section');work.replaceChildren(tabs,body)
-  function show(i){body.replaceChildren();draw(examples[i],body);Array.from(tabs.children).forEach((b,j)=>{b.className=i===j?'':'secondary';b.setAttribute('aria-pressed',String(i===j))})}
-  ;['BlackRock votes','Dictator game II','Share bids'].forEach((t,i)=>tabs.append(button(t,()=>show(i))))
-  show(0)
+async function preview(){
+  const data=await fetch('rehearsal.json').then(r=>r.json())
+  const scenes=[
+    {name:'BlackRock', title:'The BlackRock vote', rounds:['blackrock-open','blackrock-return','blackrock-letter'],labels:['Opening vote','Return vote','Client letters'],start:1},
+    {name:'Dictator games',title:'The price of knowing',rounds:['game-one','game-two'],labels:['Game I','Game II'],start:1},
+    {name:'Share valuation',title:'Pricing the charitable gift',rounds:['bid-one','bid-two'],labels:['First bid','Second bid'],start:1}
+  ]
+  document.querySelector('#mode').textContent='Illustrative class results'
+  const nav=el('nav',undefined,'scene-nav'),stages=el('div',undefined,'stage-nav'),body=el('section')
+  nav.setAttribute('aria-label','Activity');stages.setAttribute('aria-label','Activity round')
+  const toolbar=el('div',undefined,'activity-toolbar');toolbar.append(nav,stages);work.replaceChildren(toolbar,body)
+  function show(i,k){
+    const scene=scenes[i], d=data[scene.rounds[k]]
+    title.textContent=scene.title
+    message('December 6  /  Purpose and values')
+    nav.replaceChildren();stages.replaceChildren();body.replaceChildren()
+    scenes.forEach((v,j)=>{const b=button(v.name,()=>show(j,v.start));b.setAttribute('aria-pressed',String(i===j));nav.append(b)})
+    scene.labels.forEach((v,j)=>{const b=button(v,()=>show(i,j));b.setAttribute('aria-pressed',String(k===j));stages.append(b)})
+    stages.append(el('span',d.n+' illustrative responses','sample-size'))
+    renderResults(d,body)
+  }
+  show(0,scenes[0].start)
 }
 async function discover(){
   if(!publicSite)return
@@ -218,7 +242,7 @@ async function discover(){
     offline();message('The classroom host is offline. Leave this page open while your instructor starts the room.')
   }catch{if(!endpoint)message('Looking for the classroom host. This page will reconnect automatically.')}
 }
-if(mode==='preview'){preview()} else {
+if(mode==='preview'){await preview()} else {
 await discover();await refresh()
 let ticks=0
 async function poll(){try{if(publicSite && (++ticks%6===0 || !endpoint))await discover();await refresh()}finally{setTimeout(poll,3500+Math.random()*1300)}}
