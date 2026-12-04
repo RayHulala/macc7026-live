@@ -16,6 +16,10 @@
 
 The December 6 rehearsal at `?view=preview` uses illustrative data and works while the host is offline.
 
+## Try a vote and the instructor dashboard
+
+[Submit a practice JetBlue vote](https://rayhulala.github.io/macc7026-live/?view=demo-student), then [open the example instructor dashboard](https://rayhulala.github.io/macc7026-live/?view=demo-staff) in the same browser. The example uses four fictional students and saves your practice entry on this device. Close voting, select an excerpt and release results to see the projector view. **Reset example** returns all three views to their starting state.
+
 ## Rehearse the remaining sessions
 
 Choose a date on the [projector rehearsal](https://rayhulala.github.io/macc7026-live/?view=preview). The rehearsal runs independently of the Mac and uses illustrative submissions. Each row below also has a student QR and a placement guide in the [slide packet](https://rayhulala.github.io/macc7026-live/downloads/Sessions-2-6-slide-QRs.zip).

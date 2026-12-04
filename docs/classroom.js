@@ -1,6 +1,9 @@
 import {renderResults} from './results.js?v=3'
 const params = new URLSearchParams(location.search)
-const mode = params.get('view') || 'student'
+const view = params.get('view') || 'student'
+const demoViews = {'demo-student':'student','demo-staff':'staff','demo-display':'display'}
+const isDemo = Object.hasOwn(demoViews,view)
+const mode = isDemo ? demoViews[view] : view
 const activity = params.get('activity') || ''
 const publicSite = ['rayhulala.github.io', 'ruishenzhang.com', 'www.ruishenzhang.com'].includes(location.hostname)
 const work = document.querySelector('#work'), status = document.querySelector('#status'), title = document.querySelector('#title')
@@ -16,6 +19,7 @@ const meetings = {
 const meetingOf=r=>r.session || 'dec06'
 const requested=params.get('session')
 const session=Object.hasOwn(meetings,requested)?requested:null
+const demo = isDemo ? await import('./demo.js?v=1') : null
 const selected = new Set()
 let endpoint = publicSite ? '' : location.origin, last = '', busy = false, filter = '', staffChoice = '', generation = 0
 function el(tag, text, cls) {
@@ -27,13 +31,13 @@ function el(tag, text, cls) {
 function store(key, value) {
   try { if (value !== undefined) localStorage.setItem(key,value); return localStorage.getItem(key) } catch { return null }
 }
-const participant = store('macc7026.participant') || Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('')
-store('macc7026.participant',participant)
+const participant = isDemo ? '' : store('macc7026.participant') || Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('')
+if(!isDemo)store('macc7026.participant',participant)
 document.body.dataset.view=mode
 let cohort=null
 let lastGoodStatus = '', disconnected = false, staffRound = ''
-let staffKey = sessionStorage.getItem('macc.staff') || ''
-if (mode==='staff' && location.hash.startsWith('#key=')) {
+let staffKey = isDemo ? '' : sessionStorage.getItem('macc.staff') || ''
+if (!isDemo && mode==='staff' && location.hash.startsWith('#key=')) {
   staffKey = location.hash.slice(5)
   sessionStorage.setItem('macc.staff',staffKey)
   history.replaceState(null,'',location.pathname+location.search)
@@ -46,6 +50,7 @@ function button(label,fn,secondary=false) {
   return b
 }
 async function api(path,body) {
+  if(isDemo)return demo.room(byId[demo.roundId],path,body)
   const headers = {}
   if(path.startsWith('staff/')) headers['X-Staff']=staffKey
   if(['mine','submit','branch'].includes(path)) headers['X-Participant']=participant
@@ -116,11 +121,15 @@ function student(s) {
       el('p','Facilities: '+a.facility+' / 5 at '+a.weight+'%. Manufacturing: '+a.supply+' / 5 at '+(100-a.weight)+'%.'))
     work.append(receipt);return
   }
+  if(s.received&&isDemo){
+    waiting('Practice vote received.')
+    const a=el('a','See my vote on the instructor dashboard','link');a.href='?view=demo-staff#respondents';work.append(a);return
+  }
   if(s.received)return waiting('Response received. You can leave this page open for the next round.')
   if(!s.open)return waiting('This round is closed. The next prompt will appear here.')
-  message('Your name is visible to the teaching team. Class results are displayed without names.')
+  message(isDemo?'Use a practice name. Your vote stays in this browser.':'Your name is visible to the teaching team. Class results are displayed without names.')
   const form=el('form');form.append(el('p',r.prompt))
-  input(form,'Name to call in class','name',store('macc7026.name')||'')
+  input(form,'Name to call in class','name',isDemo?'':store('macc7026.name')||'')
   const branchOnly=r.id==='game-two' && !s.branch
   for(const f of r.fields) {
     if(r.id==='game-two' && f[0]==='own' && branchOnly)continue
@@ -139,7 +148,7 @@ function student(s) {
   form.onsubmit=async e=>{
     e.preventDefault();const values=Object.fromEntries(new FormData(form)), name=values.name.trim()
     if(!name){error.textContent='Enter the name your instructor should use.';return}
-    delete values.name;store('macc7026.name',name);send.disabled=true;busy=true
+    delete values.name;if(!isDemo)store('macc7026.name',name);send.disabled=true;busy=true
     try {
       if(branchOnly)await api('branch',{round:r.id,info:values.info})
       else await api('submit',{round:r.id,name,values})
@@ -156,8 +165,9 @@ function showStaff(s) {
   const controls=el('section',undefined,'panel'), select=el('select')
   const label=el('label','Select a round');label.htmlFor='round';select.id='round'
   for(const [id,[date,topic]] of Object.entries(meetings)){
+    if(isDemo&&id!==meetingOf(r))continue
     const group=el('optgroup');group.label=date+' · '+topic
-    for(const rr of rounds.filter(v=>meetingOf(v)===id)){const o=el('option',rr.title);o.value=rr.id;group.append(o)}
+    for(const rr of rounds.filter(v=>meetingOf(v)===id&&(!isDemo||v.id===r.id))){const o=el('option',rr.title);o.value=rr.id;group.append(o)}
     select.append(group)
   }
   select.value=staffChoice || s.round || rounds[0].id
@@ -167,11 +177,11 @@ function showStaff(s) {
   if(s.open)controls.append(button('Close voting',()=>act('close',{}),true))
   if(r && !s.open)controls.append(button('Release results',()=>act('release',{round:r.id,quotes:[...selected]})))
   if(s.display.round)controls.append(button('Hide results',()=>act('hide',{}),true))
-  const link=el('a','Open projector page','link');link.href='?view=display';link.target='_blank';link.rel='noopener';controls.append(link)
+  const link=el('a','Open projector page','link');link.href=isDemo?'?view=demo-display':'?view=display';if(!isDemo)link.target='_blank';link.rel='noopener';controls.append(link)
   work.replaceChildren(controls)
   if(!r)return
   const summary=el('section');work.append(summary)
-  const heading=el('h2','Named responses'), search=el('input');search.type='search';search.placeholder='Name, choice, reason, or “Switched”';search.value=filter;search.setAttribute('aria-label','Filter named responses')
+  const heading=el('h2',isDemo?'Named responses · practice room':'Named responses'), search=el('input');search.type='search';search.placeholder='Name, choice, reason, or “Switched”';search.value=filter;search.setAttribute('aria-label','Filter named responses')
   const roster=el('section',undefined,'roster')
   const filters=el('div',undefined,'cohorts'),list=el('section')
   heading.id='respondents'
@@ -232,6 +242,10 @@ function showStaff(s) {
     list.append(table)
   }
   search.oninput=()=>{filter=search.value;rows()};rows();roster.append(heading,search,filters,badge,list);work.append(roster)
+  if(isDemo){
+    heading.after(el('p','Four fictional students have already voted. Add your practice vote to see it here.'))
+    work.insertBefore(roster,summary)
+  }
   renderResults(s.summary,summary,(i,j)=>{
     const labels=['Both','Index','Climate','Neither']
     choose(labels[i]+' → '+labels[j],row=>row.priorBallot===i && (row.a==='Yes'?0:2)+(row.b==='Yes'?0:1)===j)
@@ -245,7 +259,7 @@ function staffLogin() {
   work.replaceChildren(form)
 }
 async function refresh() {
-  if(!endpoint || busy)return
+  if((!endpoint && !isDemo) || busy)return
   const current=++generation
   try {
     const s=await api(mode==='staff'?'staff/view':mode==='display'?'display':'mine')
@@ -289,6 +303,11 @@ async function preview(){
   const nav=el('nav',undefined,'scene-nav'),stages=el('div',undefined,'stage-nav'),body=el('section')
   nav.setAttribute('aria-label','Activity');stages.setAttribute('aria-label','Activity round')
   const toolbar=el('div',undefined,'activity-toolbar');toolbar.append(nav,stages);work.replaceChildren(switcher,toolbar,body)
+  const examples=el('nav',undefined,'demo-nav');examples.setAttribute('aria-label','JetBlue classroom examples')
+  const studentLink=el('a','Try a student vote'),staffLink=el('a','Example instructor dashboard')
+  studentLink.href='?view=demo-student';staffLink.href='?view=demo-staff'
+  examples.append(el('span','JetBlue example'),studentLink,staffLink)
+  work.insertBefore(examples,switcher)
   function show(id){
     const r=byId[id],d=data[id];active=meetingOf(r)
     const entries=rounds.filter(v=>meetingOf(v)===active), groups=[...new Set(entries.map(v=>v.group))]
@@ -334,7 +353,23 @@ async function discover(){
     offline();message('The classroom host is offline. Leave this page open while your instructor starts the room.')
   }catch{if(!endpoint)message('Looking for the classroom host. This page will reconnect automatically.')}
 }
-if(mode==='preview'){await preview()} else {
+if(isDemo){
+  const labels={student:'Student vote',staff:'Instructor dashboard',display:'Projector'}
+  document.querySelector('#mode').textContent='Practice room · '+labels[mode]
+  const nav=el('nav',undefined,'demo-nav');nav.setAttribute('aria-label','Practice room')
+  nav.append(el('span','JetBlue example'))
+  for(const [key,label] of Object.entries(labels)){
+    const a=el('a',label);a.href='?view=demo-'+key
+    if(key===mode)a.setAttribute('aria-current','page')
+    nav.append(a)
+  }
+  const reset=button('Reset example',async()=>{localStorage.removeItem(demo.storageKey);selected.clear();filter='';cohort=null;last='';await refresh()},true)
+  nav.append(reset)
+  work.before(nav)
+  await refresh()
+  if(mode==='staff'&&location.hash==='#respondents')document.getElementById('respondents')?.scrollIntoView()
+  window.addEventListener('storage',e=>{if(e.key===demo.storageKey)refresh()})
+}else if(mode==='preview'){await preview()} else {
 await discover();await refresh()
 let ticks=0
 async function poll(){try{if(publicSite && (++ticks%6===0 || !endpoint))await discover();await refresh()}finally{setTimeout(poll,3500+Math.random()*1300)}}

@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 ROUNDS = {r["id"]: r for r in json.loads((DOCS / "activities.json").read_text())}
 ORIGINS = {"https://rayhulala.github.io", "https://ruishenzhang.com", "https://www.ruishenzhang.com"}
-PUBLIC_FILES = {"index.html", "classroom.css", "classroom.js", "activities.json", "room.json", "results.js", "rehearsal.json"}
+PUBLIC_FILES = {"index.html", "classroom.css", "classroom.js", "demo.js", "activities.json", "room.json", "results.js", "rehearsal.json"}
 class Invalid(Exception): pass
 
 def require(condition, msg):
