@@ -1,7 +1,7 @@
 """MACC7026 classroom host. All identifiable records live in a local SQLite file."""
 from outcomes import summarize, staff_context, quote_labels
 import casework
-from coach import Coach, CoachError, configured_region
+from coach import Coach, CoachError, configured_provider
 import argparse
 import contextlib
 import hmac
@@ -266,5 +266,5 @@ if __name__=="__main__":
     db,key=init(args.data)
     server=RoomServer((args.bind,args.port),Handler)
     server.db,server.secret=db,key
-    server.coach=Coach(configured_region())
+    server.coach=Coach(configured_provider())
     server.serve_forever()

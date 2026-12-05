@@ -11,36 +11,34 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 RUBRICS = json.loads((Path(__file__).resolve().parents[1]/"docs/probes.json").read_text())
-REGIONS = {"com":"https://api.siliconflow.com/v1/chat/completions","cn":"https://api.siliconflow.cn/v1/chat/completions"}
-SETTINGS = Path.home()/"Library/Application Support/MACC7026/siliconflow-region"
-SERVICE = "MACC7026 SiliconFlow"
-MODEL = "Qwen/Qwen3-8B"
+PROVIDERS = {"tokenplus":"https://api.tokenplus.cn/v1/chat/completions"}
+SETTINGS = Path.home()/"Library/Application Support/MACC7026/model-provider"
+SERVICE = "MACC7026 TokenPlus"
+MODEL = "deepseek/deepseek-v4.1-flash-1017"
 
 
 class CoachError(Exception):
     pass
 
 
-def configured_region():
-    env_region=os.environ.get("MACC_SILICONFLOW_REGION")
-    if os.environ.get("SILICONFLOW_API_KEY"):
-        return (env_region or "com") if (env_region or "com") in REGIONS else None
+def configured_provider():
+    if os.environ.get("TOKENPLUS_API_KEY"):
+        return "tokenplus"
     try:
-        region=SETTINGS.read_text().strip()
+        provider=SETTINGS.read_text().strip()
     except OSError:
         return None
-    return region if region in REGIONS else None
+    return provider if provider in PROVIDERS else None
 
 
-def key_for(region):
-    key=os.environ.get("SILICONFLOW_API_KEY")
-    if key:
-        return key
+def key_for(provider):
+    if os.environ.get("TOKENPLUS_API_KEY"):
+        return os.environ["TOKENPLUS_API_KEY"]
     try:
-        result=subprocess.run(["/usr/bin/security","find-generic-password","-a",region,"-s",SERVICE,"-w"],
+        result=subprocess.run(["/usr/bin/security","find-generic-password","-a",provider,"-s",SERVICE,"-w"],
                               capture_output=True,text=True,timeout=15,check=True)
     except (OSError,subprocess.SubprocessError):
-        raise CoachError("Keychain access failed. Run Configure-SiliconFlow.command on the teaching Mac.") from None
+        raise CoachError("Keychain access failed. Run Configure-AI-Followups.command on the teaching Mac.") from None
     return result.stdout.strip()
 
 
@@ -49,22 +47,25 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def ask_provider(region,goal,topics):
+def ask_provider(provider,goal,topics):
     # All strings in goal and topics originate in the bundled teaching rubric.
     task={"teaching_goal":goal,"observed_patterns":topics}
     instruction=("You coach a university ESG case discussion. Ask one short, neutral, concrete follow-up "
                  "that tests an economic mechanism, changes one assumption, or compares two observed patterns. "
                  "Help the teacher elicit the reasoning. Use no names, invented facts, statistics, or quotations. "
                  "Respond in JSON only with question and topics, a list of one or two integer IDs supplied below.")
-    payload={"model":MODEL,"enable_thinking":False,"temperature":0.3,"max_tokens":170,
+    # reasoning_effort "none" is TokenPlus's switch for turning reasoning off, so a reply stays short.
+    payload={"model":MODEL,"reasoning_effort":"none","temperature":0.3,"max_tokens":170,
              "response_format":{"type":"json_object"},
              "messages":[{"role":"system","content":instruction},{"role":"user","content":json.dumps(task)}]}
-    req=Request(REGIONS[region],data=json.dumps(payload).encode(),headers={
-        "Authorization":"Bearer "+key_for(region),"Content-Type":"application/json"})
+    req=Request(PROVIDERS[provider],data=json.dumps(payload).encode(),headers={
+        "Authorization":"Bearer "+key_for(provider),"Content-Type":"application/json"})
     try:
         with build_opener(NoRedirect()).open(req,timeout=12) as response:
             raw=json.loads(response.read(65536))
-        result=json.loads(raw["choices"][0]["message"]["content"])
+        content=raw["choices"][0]["message"]["content"]
+        try:result=json.loads(content)
+        except ValueError:result=json.loads(content[content.find("{"):content.rfind("}")+1])  # a model may fence its JSON
         question=result["question"]
         ids=result["topics"]
         allowed={t["id"] for t in topics}
@@ -73,17 +74,17 @@ def ask_provider(region,goal,topics):
             raise ValueError()
         return question.strip(),list(dict.fromkeys(ids))
     except HTTPError as e:
-        errors={401:"Check the Keychain key and account region.",403:"Check API or model access.",429:"The provider rate limit was reached."}
-        raise CoachError(f"SiliconFlow HTTP {e.code}. "+errors.get(e.code,"Check the model and account status.")) from None
+        errors={401:"Check the Keychain key.",402:"The TokenPlus account has no credit.",403:"Check API or model access.",429:"The provider rate limit was reached."}
+        raise CoachError(f"TokenPlus HTTP {e.code}. "+errors.get(e.code,"Check the model and account status.")) from None
     except (URLError,TimeoutError,OSError):
-        raise CoachError("SiliconFlow could not be reached in time.") from None
+        raise CoachError("TokenPlus could not be reached in time.") from None
     except (ValueError,KeyError,TypeError,IndexError):
         raise CoachError("The provider returned an unusable question.") from None
 
 
 class Coach:
-    def __init__(self,region=None,request=ask_provider):
-        self.region=region
+    def __init__(self,provider=None,request=ask_provider):
+        self.provider=provider
         self.request=request
         self.lock=threading.RLock()
         self.generation=0
@@ -106,7 +107,7 @@ class Coach:
     def status(self,rid):
         with self.lock:
             same=self.round==rid
-            return dict(available=bool(self.region),enabled=same and self.enabled,pending=same and self.enabled and self.running,
+            return dict(available=bool(self.provider),enabled=same and self.enabled,pending=same and self.enabled and self.running,
                         signature=self.signature if same else "",question=self.question if same else "",
                         topics=self.topics if same else [],seconds=self.seconds if same else None,error=self.error if same else "")
 
@@ -117,7 +118,7 @@ class Coach:
         if not isinstance(counts,list) or len(counts)!=len(rubric["rules"]) or any(type(v) is not int or not 0<=v<=n for v in counts):
             raise CoachError("Refresh the teaching patterns.")
         with self.lock:
-            if not self.region:raise CoachError("Configure SiliconFlow on the host Mac first.")
+            if not self.provider:raise CoachError("Run Configure-AI-Followups.command on the teaching Mac first.")
             if self.round!=rid:
                 self.reset(rid)
             if op=="pause":
@@ -149,7 +150,7 @@ class Coach:
     def finish(self,generation,signature,goal,data):
         start=time.monotonic()
         try:
-            question,topics=self.request(self.region,goal,data)
+            question,topics=self.request(self.provider,goal,data)
             result=(question,topics,round(time.monotonic()-start,1))
             error=""
         except Exception as e:
@@ -165,20 +166,19 @@ class Coach:
 
 
 def configure():
-    print("SiliconFlow for MACC7026 · teaching Mac setup")
-    print("Choose the account that issued your key.")
-    region=input("Enter cn for cloud.siliconflow.cn or com for cloud.siliconflow.com: ").strip().lower()
-    if region not in REGIONS:raise CoachError("Enter cn or com.")
-    if not os.environ.get("SILICONFLOW_API_KEY"):
-        print("Enter the API key at the hidden Keychain password prompt.",flush=True)
-        subprocess.run(["/usr/bin/security","add-generic-password","-U","-a",region,"-s",SERVICE,"-w"],check=True)
+    provider="tokenplus"
+    print("TokenPlus for MACC7026 · teaching Mac setup")
+    print("Model:",MODEL)
+    if not os.environ.get("TOKENPLUS_API_KEY"):
+        print("Enter the TokenPlus API key at the hidden Keychain password prompt.",flush=True)
+        subprocess.run(["/usr/bin/security","add-generic-password","-U","-a",provider,"-s",SERVICE,"-w"],check=True)
     print("Testing a follow-up with fictional class counts…",flush=True)
     start=time.monotonic()
     rubric=RUBRICS["blackrock-open"]
-    question,_=ask_provider(region,rubric["goal"],[{"id":i,"theme":r["label"],"count":4,"teaching_probe":r["question"]}
+    question,_=ask_provider(provider,rubric["goal"],[{"id":i,"theme":r["label"],"count":4,"teaching_probe":r["question"]}
                                                     for i,r in enumerate(rubric["rules"][:2])])
     SETTINGS.parent.mkdir(parents=True,exist_ok=True)
-    SETTINGS.write_text(region)
+    SETTINGS.write_text(provider)
     print(f"Ready · model replied in {time.monotonic()-start:.1f} s.\n{question}\nStart or restart the classroom, then choose Start AI follow-ups.")
 
 if __name__=="__main__":

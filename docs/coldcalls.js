@@ -111,7 +111,7 @@ export function makePanel(rubrics,api,isDemo){
     if(ai.question){
       const targets=ai.topics.map(id=>cards.find(c=>c.hits.includes(id))||summary.candidates.find(c=>c.hits.includes(id))).filter(Boolean)
       const names=[...new Set(targets.map(c=>c.name))]
-      foot.append(node('small','SiliconFlow follow-up'+(names.length?' · '+names.join(' and '):'')),node('p',ai.question,'call-question'))
+      foot.append(node('small','AI follow-up'+(names.length?' · '+names.join(' and '):'')),node('p',ai.question,'call-question'))
     }
     if(isDemo){foot.append(node('small','Practice room · suggestions use the teaching notes.'));box.append(foot);return}
     if(ai.available){
@@ -123,10 +123,10 @@ export function makePanel(rubrics,api,isDemo){
         const retry=node('button','Retry','secondary');retry.type='button';retry.disabled=pending
         retry.onclick=()=>send('retry');foot.append(retry)
       }
-      let info=ai.error|| (ai.pending?'Preparing a follow-up…':ai.enabled?(summary.counts.some(Boolean)?'AI follow-ups on.':'Waiting for the first matching teaching theme.'):'Sends aggregate teaching themes to SiliconFlow.')
+      let info=ai.error|| (ai.pending?'Preparing a follow-up…':ai.enabled?(summary.counts.some(Boolean)?'AI follow-ups on.':'Waiting for the first matching teaching theme.'):'Sends aggregate teaching themes to TokenPlus.')
       if(ai.seconds!=null&&!ai.pending&&!ai.error)info+=' Last reply '+ai.seconds+' s.'
       foot.append(node('small',notice||info))
-    }else foot.append(node('small',!lastState.ai?'Start the updated Mac kit to enable SiliconFlow.':'Optional AI follow-ups · run Configure-SiliconFlow.command on the teaching Mac.'))
+    }else foot.append(node('small',!lastState.ai?'Start the updated Mac kit to enable AI follow-ups.':'Optional AI follow-ups · run Configure-AI-Followups.command on the teaching Mac.'))
     box.append(foot)
   }
   async function send(op){
